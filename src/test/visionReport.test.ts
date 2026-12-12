@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   extractJsonObject,
   normalizeVisionReport,
-} from "../../api/_visionReport.ts";
+} from "../../api/_visionReport";
 
 describe("vision report parsing", () => {
   it("extracts JSON from a fenced model response", () => {

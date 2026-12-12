@@ -8,12 +8,12 @@ import {
   sendUnexpectedError,
   type ApiRequest,
   type ApiResponse,
-} from "../_http.ts";
+} from "../_http";
 import {
   VISION_ANALYSIS_PROMPT,
   extractJsonObject,
   normalizeVisionReport,
-} from "../_visionReport.ts";
+} from "../_visionReport";
 
 const HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions";
 const DEFAULT_MODEL = "Qwen/Qwen3-VL-8B-Instruct";

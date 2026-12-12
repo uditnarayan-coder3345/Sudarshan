@@ -12,11 +12,11 @@ import {
   type AlertSeverity,
   type SmsType,
   type SnsChannel,
-} from "../types/alerts.ts";
+} from "../types/alerts";
 import {
   isValidE164,
   normalizePhoneNumber,
-} from "../utils/phone.ts";
+} from "../utils/phone";
 
 export { isValidE164, normalizePhoneNumber };
 

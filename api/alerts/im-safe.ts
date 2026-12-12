@@ -1,5 +1,5 @@
-import { handleRelay } from "../_relay.ts";
-import type { ApiRequest, ApiResponse } from "../_http.ts";
+import { handleRelay } from "../_relay";
+import type { ApiRequest, ApiResponse } from "../_http";
 
 /**
  * POST /api/alerts/im-safe

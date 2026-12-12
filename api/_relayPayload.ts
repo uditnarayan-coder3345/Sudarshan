@@ -1,6 +1,6 @@
-import { isRecord, sanitizeString } from "./_http.ts";
-import { normalizePhoneNumber } from "../src/utils/phone.ts";
-import type { RelayKind } from "../src/types/alerts.ts";
+import { isRecord, sanitizeString } from "./_http";
+import { normalizePhoneNumber } from "../src/utils/phone";
+import type { RelayKind } from "../src/types/alerts";
 
 export interface RelayContact {
   name: string;

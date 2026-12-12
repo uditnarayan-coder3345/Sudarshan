@@ -1,4 +1,4 @@
-import type { SnsApiErrorBody } from "../src/types/alerts.ts";
+import type { SnsApiErrorBody } from "../src/types/alerts";
 
 export interface ApiRequest {
   method?: string;

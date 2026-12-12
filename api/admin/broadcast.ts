@@ -11,24 +11,24 @@ import {
   sendUnexpectedError,
   type ApiRequest,
   type ApiResponse,
-} from "../_http.ts";
+} from "../_http";
 import {
   AdminAuthError,
   requireAdmin,
   type AdminPrincipal,
-} from "../_adminAuth.ts";
-import { recordAudit } from "../_audit.ts";
+} from "../_adminAuth";
+import { recordAudit } from "../_audit";
 import {
   BROADCAST_MAX_LENGTH,
   SnsServiceError,
   broadcastTopicAlert,
   getSnsPublicConfig,
-} from "../../src/services/snsService.ts";
+} from "../../src/services/snsService";
 import {
   isAlertSeverity,
   type BroadcastConfigResponse,
   type BroadcastResponse,
-} from "../../src/types/alerts.ts";
+} from "../../src/types/alerts";
 
 interface BroadcastInput {
   severity: "advisory" | "cyclone-warning" | "red-alert" | "rumour-debunk";

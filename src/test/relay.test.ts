@@ -3,7 +3,7 @@ import {
   buildRelayMessage,
   parseRelayPayload,
   type RelayPayload,
-} from "../../api/_relayPayload.ts";
+} from "../../api/_relayPayload";
 
 const baseBody = {
   userName: "Ananya Rao",
