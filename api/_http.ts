@@ -1,4 +1,4 @@
-import type { SnsApiErrorBody } from "../src/types/alerts";
+import type { SnsApiErrorBody } from "../src/types/alerts.js";
 
 export interface ApiRequest {
   method?: string;

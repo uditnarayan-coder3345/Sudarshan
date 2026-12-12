@@ -7,13 +7,13 @@ import {
   sendError,
   type ApiRequest,
   type ApiResponse,
-} from "./_http";
+} from "./_http.js";
 import {
   SnsServiceError,
   normalizePhoneNumber,
   sendTransactionalSms,
-} from "../src/services/snsService";
-import type { SmsType } from "../src/types/alerts";
+} from "../src/services/snsService.js";
+import type { SmsType } from "../src/types/alerts.js";
 
 interface RecipientResult {
   phone: string;

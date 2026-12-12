@@ -11,24 +11,24 @@ import {
   sendUnexpectedError,
   type ApiRequest,
   type ApiResponse,
-} from "../_http";
+} from "../_http.js";
 import {
   AdminAuthError,
   requireAdmin,
   type AdminPrincipal,
-} from "../_adminAuth";
-import { recordAudit } from "../_audit";
+} from "../_adminAuth.js";
+import { recordAudit } from "../_audit.js";
 import {
   BROADCAST_MAX_LENGTH,
   SnsServiceError,
   broadcastTopicAlert,
   getSnsPublicConfig,
-} from "../../src/services/snsService";
+} from "../../src/services/snsService.js";
 import {
   isAlertSeverity,
   type BroadcastConfigResponse,
   type BroadcastResponse,
-} from "../../src/types/alerts";
+} from "../../src/types/alerts.js";
 
 interface BroadcastInput {
   severity: "advisory" | "cyclone-warning" | "red-alert" | "rumour-debunk";

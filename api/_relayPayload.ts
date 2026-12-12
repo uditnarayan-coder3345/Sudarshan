@@ -1,6 +1,6 @@
-import { isRecord, sanitizeString } from "./_http";
-import { normalizePhoneNumber } from "../src/utils/phone";
-import type { RelayKind } from "../src/types/alerts";
+import { isRecord, sanitizeString } from "./_http.js";
+import { normalizePhoneNumber } from "../src/utils/phone.js";
+import type { RelayKind } from "../src/types/alerts.js";
 
 export interface RelayContact {
   name: string;

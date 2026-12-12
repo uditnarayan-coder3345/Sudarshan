@@ -8,20 +8,20 @@ import {
   sendError,
   type ApiRequest,
   type ApiResponse,
-} from "./_http";
+} from "./_http.js";
 import {
   SnsServiceError,
   sendTransactionalSms,
-} from "../src/services/snsService";
+} from "../src/services/snsService.js";
 import {
   buildRelayMessage,
   parseRelayPayload,
-} from "./_relayPayload";
+} from "./_relayPayload.js";
 import type {
   ImSafeDelivery,
   RelayKind,
   RelayResponse,
-} from "../src/types/alerts";
+} from "../src/types/alerts.js";
 
 const RELAY_COPY: Record<
   RelayKind,

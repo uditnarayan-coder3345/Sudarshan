@@ -9,15 +9,15 @@ import {
   sendUnexpectedError,
   type ApiRequest,
   type ApiResponse,
-} from "../_http";
+} from "../_http.js";
 import {
   SnsServiceError,
   subscribeToAlerts,
-} from "../../src/services/snsService";
+} from "../../src/services/snsService.js";
 import type {
   AlertSubscriptionResponse,
   SnsChannel,
-} from "../../src/types/alerts";
+} from "../../src/types/alerts.js";
 
 /**
  * POST /api/alerts/subscribe

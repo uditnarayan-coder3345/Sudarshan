@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { ApiRequest } from "./_http";
-import { readHeader } from "./_http";
+import type { ApiRequest } from "./_http.js";
+import { readHeader } from "./_http.js";
 
 export interface AdminPrincipal {
   subject: string;
