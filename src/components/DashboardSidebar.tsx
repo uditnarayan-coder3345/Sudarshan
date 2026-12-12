@@ -404,31 +404,22 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
           {/* Admin Panel */}
           {isCollapsed ? (
-            <TooltipProvider delayDuration={200}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="icon"
-                    className="h-10 w-full border-gold/30 bg-gradient-to-r from-gold/15 to-gold/5 hover:border-gold/50 hover:from-gold/25 hover:to-gold/10"
-                  >
-                    <a
-                      href="https://admin-panel-82r6.netlify.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Open Admin Panel"
-                    >
-                      <ShieldCheck className="h-4 w-4" />
-                    </a>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right" align="center" sideOffset={8} className="border-border/50 bg-popover/95 backdrop-blur-xl">
-                  <p className="text-sm font-semibold">Admin Panel</p>
-                  <p className="text-xs text-muted-foreground">Open administrator website</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <Button
+              asChild
+              variant="outline"
+              size="icon"
+              title="Open Admin Panel"
+              className="h-10 w-full border-gold/30 bg-gradient-to-r from-gold/15 to-gold/5 hover:border-gold/50 hover:from-gold/25 hover:to-gold/10"
+            >
+              <a
+                href="https://admin-panel-82r6.netlify.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open Admin Panel"
+              >
+                <ShieldCheck className="h-4 w-4" />
+              </a>
+            </Button>
           ) : (
             <Button
               asChild

@@ -3,7 +3,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import QRCode from 'react-qr-code';
 import { QrCode, HeartPulse, User, Phone, MapPin, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -113,30 +112,23 @@ const OfflineSOS: React.FC<OfflineSOSProps> = ({ language = 'en', isCollapsed = 
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <TooltipProvider delayDuration={200}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DialogTrigger asChild>
-              <button className={`flex items-center w-full rounded-xl bg-red-50 hover:bg-red-100/80 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-700 dark:text-red-400 font-semibold transition-all border border-red-100 dark:border-red-500/20 shadow-sm active:scale-95 group ${isCollapsed ? 'p-2 justify-center h-10' : 'p-3 gap-3'}`}>
-                <div className="h-6 w-6 rounded-lg bg-transparent flex items-center justify-center group-hover:scale-105 transition-transform">
-                  <QrCode className="h-4 w-4" />
-                </div>
-                {!isCollapsed && (
-                  <div className="text-left flex-1">
-                    <p className="text-sm">{t.title}</p>
-                  </div>
-                )}
-              </button>
-            </DialogTrigger>
-          </TooltipTrigger>
-          {isCollapsed && (
-            <TooltipContent side="right" align="center" sideOffset={14} className="bg-red-50 dark:bg-red-950/90 border border-red-200 dark:border-red-900">
-              <p className="font-bold text-sm text-red-600 dark:text-red-400">{t.title}</p>
-              <p className="text-xs text-red-500/80">Offline Emergency QR</p>
-            </TooltipContent>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          title={t.title}
+          aria-label={t.title}
+          className={`flex items-center w-full rounded-xl bg-red-50 hover:bg-red-100/80 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-700 dark:text-red-400 font-semibold transition-all border border-red-100 dark:border-red-500/20 shadow-sm active:scale-95 group ${isCollapsed ? 'p-2 justify-center h-10' : 'p-3 gap-3'}`}
+        >
+          <div className="h-6 w-6 rounded-lg bg-transparent flex items-center justify-center group-hover:scale-105 transition-transform">
+            <QrCode className="h-4 w-4" />
+          </div>
+          {!isCollapsed && (
+            <div className="text-left flex-1">
+              <p className="text-sm">{t.title}</p>
+            </div>
           )}
-        </Tooltip>
-      </TooltipProvider>
+        </button>
+      </DialogTrigger>
 
       <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
         <DialogHeader>

@@ -3,7 +3,13 @@ import App from "./App.tsx";
 import "./index.css";
 import { registerSW } from 'virtual:pwa-register';
 
-createRoot(document.getElementById("root")!).render(<App />);
+const rootElement = document.getElementById("root");
+
+if (!rootElement) {
+  throw new Error("Application root element was not found.");
+}
+
+createRoot(rootElement).render(<App />);
 
 // Defer IndexedDB/Supabase work until after the first paint.
 window.setTimeout(() => {
@@ -31,5 +37,3 @@ registerSW({
     }
   }
 });
-
-createRoot(document.getElementById("root")!).render(<App />);

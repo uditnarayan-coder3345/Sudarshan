@@ -1,6 +1,7 @@
 -- SUDARSHAN emergency contacts
--- Apply to the project used by the app (VITE_SUPABASE_URL), then enable
--- Authentication → Providers → Anonymous sign-ins in Supabase.
+-- Anonymous sign-ins must be enabled in Supabase Authentication settings.
+
+create extension if not exists pgcrypto;
 
 create table if not exists public.emergency_contacts (
   id uuid primary key default gen_random_uuid(),
@@ -39,7 +40,8 @@ create policy "emergency_contacts owner delete"
   on public.emergency_contacts for delete
   using (auth.uid() = user_id);
 
-grant select, insert, update, delete on public.emergency_contacts to authenticated;
+grant select, insert, update, delete
+  on public.emergency_contacts to authenticated;
 
 comment on table public.emergency_contacts is
   'Private per-user emergency contacts for SOS and I am Safe relays.';
