@@ -1,0 +1,556 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* Sudarshan — Jagannath Chakra design system.
+       Ivory parchment, deep indigo, gold leaf, vermilion. */
+    --background: 40 38% 96%;
+    --foreground: 228 32% 14%;
+
+    --card: 40 45% 98%;
+    --card-foreground: 228 32% 14%;
+
+    --popover: 40 45% 98%;
+    --popover-foreground: 228 32% 14%;
+
+    /* Primary — deep navy, the night sky behind the chakra */
+    --primary: 210 48% 17%;
+    --primary-foreground: 42 82% 90%;
+    --primary-glow: 210 42% 30%;
+    --primary-dark: 210 58% 10%;
+
+    /* Secondary — warm sand */
+    --secondary: 40 25% 91%;
+    --secondary-foreground: 228 32% 14%;
+    --secondary-glow: 40 25% 86%;
+
+    /* Accent — gold leaf */
+    --accent: 40 72% 46%;
+    --accent-foreground: 228 45% 10%;
+    --accent-glow: 42 80% 58%;
+
+    --muted: 40 22% 90%;
+    --muted-foreground: 228 14% 38%;
+
+    /* Disaster severity — vermilion, saffron, temple teal */
+    --destructive: 8 72% 48%;
+    --destructive-foreground: 40 38% 98%;
+    --warning: 32 85% 44%;
+    --warning-foreground: 40 38% 98%;
+    --success: 158 55% 28%;
+    --success-foreground: 40 38% 98%;
+
+    --border: 40 20% 85%;
+    --input: 40 20% 85%;
+    --ring: 40 72% 46%;
+
+    --radius: 0.75rem;
+
+    /* Sudarshan brand tokens */
+    --gold: 40 72% 46%;
+    --gold-soft: 42 68% 72%;
+    --indigo: 210 48% 17%;
+    --vermilion: 8 72% 48%;
+    --lotus: 338 42% 62%;
+    --ivory: 40 38% 96%;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(210 48% 17%), hsl(40 72% 46%));
+    --gradient-secondary: linear-gradient(135deg, hsl(40 25% 93%), hsl(40 25% 86%));
+    --gradient-hero: linear-gradient(140deg, hsl(40 38% 97%), hsl(40 30% 92%));
+    --gradient-card: linear-gradient(145deg, hsl(40 45% 99%), hsl(40 35% 96%));
+    --gradient-gold: linear-gradient(135deg, hsl(44 78% 62%), hsl(36 72% 44%));
+
+    /* Gold-lit shadows */
+    --shadow-glow: 0 10px 40px -12px hsl(40 72% 46% / 0.35);
+    --shadow-card: 0 4px 14px -4px hsl(228 32% 14% / 0.08);
+    --shadow-elevated: 0 24px 50px -28px hsl(228 32% 14% / 0.24);
+
+    --sidebar-background: 40 32% 94%;
+    --sidebar-foreground: 228 32% 14%;
+    --sidebar-primary: 210 48% 17%;
+    --sidebar-primary-foreground: 42 82% 90%;
+    --sidebar-accent: 40 22% 89%;
+    --sidebar-accent-foreground: 228 32% 14%;
+    --sidebar-border: 40 20% 85%;
+    --sidebar-ring: 40 72% 46%;
+  }
+
+  .dark {
+    /* Night at the temple — indigo sky, lit gold, ivory type */
+    --background: 230 38% 8%;
+    --foreground: 42 32% 92%;
+
+    --card: 230 30% 11%;
+    --card-foreground: 42 32% 92%;
+
+    --popover: 230 30% 11%;
+    --popover-foreground: 42 32% 92%;
+
+    --primary: 41 74% 58%;
+    --primary-foreground: 230 40% 9%;
+    --primary-glow: 42 80% 66%;
+    --primary-dark: 38 70% 46%;
+
+    --secondary: 230 24% 16%;
+    --secondary-foreground: 42 32% 92%;
+    --secondary-glow: 230 22% 22%;
+
+    --accent: 41 78% 62%;
+    --accent-foreground: 230 40% 9%;
+    --accent-glow: 43 82% 70%;
+
+    --muted: 230 22% 17%;
+    --muted-foreground: 42 12% 66%;
+
+    --destructive: 6 72% 55%;
+    --destructive-foreground: 42 32% 96%;
+    --warning: 38 85% 58%;
+    --warning-foreground: 230 40% 9%;
+    --success: 158 50% 46%;
+    --success-foreground: 230 40% 9%;
+
+    --border: 230 18% 20%;
+    --input: 230 20% 16%;
+    --ring: 41 74% 58%;
+
+    --gold: 41 74% 58%;
+    --gold-soft: 43 60% 74%;
+    --indigo: 230 40% 12%;
+    --vermilion: 6 72% 55%;
+    --lotus: 338 38% 66%;
+    --ivory: 42 32% 92%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(41 74% 58%), hsl(38 70% 46%));
+    --gradient-secondary: linear-gradient(135deg, hsl(230 24% 16%), hsl(230 30% 11%));
+    --gradient-hero: linear-gradient(140deg, hsl(230 38% 6%), hsl(230 30% 11%));
+    --gradient-card: linear-gradient(145deg, hsl(230 30% 12%), hsl(230 34% 9%));
+    --gradient-gold: linear-gradient(135deg, hsl(43 80% 66%), hsl(36 72% 46%));
+
+    --shadow-glow: 0 10px 44px -10px hsl(41 74% 58% / 0.3);
+    --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.7);
+    --shadow-elevated: 0 16px 44px -14px hsl(41 74% 58% / 0.18);
+
+    --sidebar-background: 230 34% 10%;
+    --sidebar-foreground: 42 32% 92%;
+    --sidebar-primary: 41 74% 58%;
+    --sidebar-primary-foreground: 230 40% 9%;
+    --sidebar-accent: 230 28% 16%;
+    --sidebar-accent-foreground: 42 32% 92%;
+    --sidebar-border: 230 22% 18%;
+    --sidebar-ring: 41 74% 58%;
+  }
+  /* ── Sudarshan chakra aesthetic system ─────────────────────────────── */
+  .glass-panel {
+    @apply backdrop-blur-[24px] border border-white/20 dark:border-white/10 shadow-[0_12px_48px_0_rgba(0,0,0,0.4)];
+    background-color: hsl(var(--background) / 0.6);
+  }
+
+  .dark .glass-panel {
+    background-color: hsl(var(--indigo) / 0.4);
+  }
+
+  .glass-card {
+    @apply bg-white/10 dark:bg-white/5 border border-white/10 dark:border-white/5 backdrop-blur-md hover:bg-white/15 dark:hover:bg-white/10 transition-all duration-500;
+  }
+
+  .apple-glass {
+    @apply bg-white/70 dark:bg-black/40 backdrop-blur-[20px] border border-white/40 dark:border-white/10 shadow-none;
+  }
+
+  .temple-glass {
+    background-color: hsl(40 45% 98% / 0.94);
+    border: 1px solid hsl(var(--gold) / 0.25);
+    box-shadow: 0 1px 0 hsl(var(--gold) / 0.18) inset, var(--shadow-card);
+  }
+
+  .dark .temple-glass {
+    background-color: hsl(230 34% 10% / 0.94);
+    border-color: hsl(var(--gold) / 0.22);
+  }
+
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, hsl(var(--gold) / 0.45), transparent);
+  }
+
+  .brand-wordmark {
+    font-family: 'Marcellus', Georgia, serif;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .brand-subtitle {
+    font-family: 'Mukta', system-ui, sans-serif;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .chakra-spin {
+    animation: chakra-spin 120s linear infinite;
+    transform-origin: center;
+  }
+
+  .chakra-spin-reverse {
+    animation: chakra-spin 180s linear infinite reverse;
+    transform-origin: center;
+  }
+
+  @keyframes chakra-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .saarthi-aura-blue {
+    box-shadow: 0 0 15px 1px hsl(var(--gold) / 0.25);
+  }
+
+  .saarthi-aura-amber {
+    box-shadow: 0 0 15px 1px hsl(var(--gold) / 0.3);
+  }
+
+  .saarthi-aura-red {
+    box-shadow: 0 0 20px 2px hsl(var(--vermilion) / 0.35);
+  }
+
+  /* No Keyframes for Aura - Static Stability */
+
+  .message-glass-user {
+    @apply bg-primary/95 backdrop-blur-xl border border-white/30 shadow-2xl text-primary-foreground;
+  }
+
+  .message-glass-ai {
+    @apply bg-white/60 dark:bg-white/10 backdrop-blur-xl border border-white/40 dark:border-white/20 shadow-xl text-foreground;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Mukta', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Marcellus', Georgia, serif;
+    @apply font-bold;
+  }
+
+  /* Glassmorphism cards with backdrop blur */
+  .glass {
+    @apply bg-white/70 dark:bg-slate-900/40 backdrop-blur-[12px] border border-white/40 dark:border-white/5 rounded-xl shadow-none;
+  }
+
+  .glass-strong {
+    background: hsl(40 45% 98% / 0.94);
+    border: 1px solid hsl(var(--gold) / 0.25);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 0 hsl(var(--gold) / 0.16) inset, var(--shadow-elevated);
+  }
+
+  .dark .glass-strong {
+    background: hsl(230 34% 9% / 0.94);
+    border-color: hsl(var(--gold) / 0.2);
+  }
+
+  .premium-card {
+    @apply bg-white/40 dark:bg-slate-950/40 backdrop-blur-md border border-slate-200/50 dark:border-white/5 transition-all duration-300;
+  }
+
+  /* Gradient backgrounds */
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-secondary {
+    background: var(--gradient-secondary);
+  }
+
+  .gradient-hero {
+    background: var(--gradient-hero);
+  }
+
+  /* Disaster severity indicators with glow */
+  .severity-low {
+    @apply bg-success/10 border-success/40 text-success;
+    box-shadow: 0 4px 16px -4px hsl(var(--success) / 0.2);
+  }
+
+  .severity-medium {
+    @apply bg-warning/10 border-warning/40 text-warning;
+    box-shadow: 0 4px 16px -4px hsl(var(--warning) / 0.2);
+  }
+
+  .severity-high {
+    @apply bg-destructive/10 border-destructive/40 text-destructive;
+    box-shadow: 0 4px 16px -4px hsl(var(--destructive) / 0.2);
+  }
+
+  /* Smooth transitions */
+  .transition-smooth {
+    @apply transition-all duration-300 ease-out;
+  }
+
+  /* Hover effects */
+  .hover-lift {
+    @apply transition-all duration-300;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .hover-glow:hover {
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* Map styles with rounded corners */
+  .leaflet-container {
+    height: 100%;
+    width: 100%;
+    @apply rounded-xl;
+    background: hsl(var(--background));
+  }
+
+  /* Keep the map attribution readable against light tiles */
+  .leaflet-container .leaflet-control-attribution,
+  .leaflet-container .leaflet-control-attribution a {
+    background: hsl(var(--card)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  /* Dark mode filter for map tiles (preserves India borders from Gmaps while matching theme) */
+  .dark-map-tiles {
+    filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(120%) saturate(80%);
+  }
+
+  /* Animations */
+  @keyframes pulse {
+
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    50% {
+      transform: scale(1.2);
+      opacity: 0.7;
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  @keyframes float {
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  /* Static Stability for Shimmer */
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, hsl(var(--primary)/0.05), transparent);
+    background-size: 200% 100%;
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.05; transform: scale(1); }
+    50% { opacity: 0.1; transform: scale(1.05); }
+  }
+
+  .animate-breathe {
+    animation: breathe 15s ease-in-out infinite;
+  }
+
+  @keyframes leaf-fall {
+    0% {
+      transform: translateY(0) translateX(0) rotate(0deg);
+    }
+
+    25% {
+      transform: translateY(25vh) translateX(10px) rotate(90deg);
+    }
+
+    50% {
+      transform: translateY(50vh) translateX(-10px) rotate(180deg);
+    }
+
+    75% {
+      transform: translateY(75vh) translateX(5px) rotate(270deg);
+    }
+
+    100% {
+      transform: translateY(110vh) translateX(0) rotate(360deg);
+    }
+  }
+
+  .animate-leaf-fall {
+    animation: leaf-fall linear infinite;
+  }
+
+  /* Custom scrollbar */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+
+  .scrollbar-thumb-primary\/20 {
+    scrollbar-color: hsl(var(--primary) / 0.2) transparent;
+  }
+
+  .scrollbar-track-transparent {
+    scrollbar-width: thin;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.2);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.3);
+  }
+
+  /* Custom range slider styling */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-track {
+    background: hsl(var(--secondary));
+    border-radius: 0.5rem;
+    height: 0.375rem;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    background: hsl(var(--primary));
+    border-radius: 50%;
+    height: 1rem;
+    width: 1rem;
+    margin-top: -0.3125rem;
+    box-shadow: 0 2px 8px hsl(var(--primary) / 0.3);
+    transition: all 0.2s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    background: hsl(var(--primary-glow));
+    box-shadow: 0 4px 12px hsl(var(--primary) / 0.5);
+    transform: scale(1.1);
+  }
+
+  input[type="range"]::-moz-range-track {
+    background: hsl(var(--secondary));
+    border-radius: 0.5rem;
+    height: 0.375rem;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    background: hsl(var(--primary));
+    border: none;
+    border-radius: 50%;
+    height: 1rem;
+    width: 1rem;
+    box-shadow: 0 2px 8px hsl(var(--primary) / 0.3);
+    transition: all 0.2s ease;
+  }
+
+  input[type="range"]::-moz-range-thumb:hover {
+    background: hsl(var(--primary-glow));
+    box-shadow: 0 4px 12px hsl(var(--primary) / 0.5);
+    transform: scale(1.1);
+  }
+}
+/* Leaflet ships its own stylesheet after this file, so the attribution stays
+   readable by declaring these outside the cascade layers. */
+.leaflet-container .leaflet-control-attribution {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Sudarshan motion respects the visitor's preference. */
+@media (prefers-reduced-motion: reduce) {
+  .chakra-spin,
+  .chakra-spin-reverse,
+  .animate-breathe,
+  .animate-float,
+  .animate-shimmer {
+    animation: none !important;
+  }
+}
+
+/* Printable emergency card: hide the app shell and print only the card. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .emergency-card,
+  .emergency-card * {
+    visibility: visible;
+  }
+
+  .emergency-card {
+    position: fixed;
+    inset: 0;
+    padding: 12mm;
+    border: 1px solid #111;
+    border-radius: 0;
+    background: #fff;
+    color: #111;
+    overflow: visible;
+  }
+
+  .emergency-card .text-foreground\/70 {
+    color: #333;
+  }
+}

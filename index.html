@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>Sudarshan · Disaster Command</title>
+  <link rel="icon" type="image/png" href="/icon-192x192.png" />
+  <meta property="og:image" content="/og-image.png" />
+
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#141a33" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sudarshan" />
+  <link rel="apple-touch-icon" href="/icon-192x192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+  <meta name="description"
+    content="Sudarshan is an AI-powered disaster command centre for India. Real-time flood and weather intelligence, emergency services, and safety guidance under the chakra of Lord Jagannath." />
+  <meta name="author" content="Sudarshan Team" />
+
+  <meta property="og:title" content="Sudarshan · Disaster Command" />
+  <meta property="og:description"
+    content="A chakra-inspired command centre for flood, cyclone and heat risk in India, with live feeds, on-device neural models, and the Saarthi copilot." />
+
+
+  <meta name="twitter:card" content="summary_large_image" />
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script>
+    // Blocking script to prevent a flash of the wrong theme on load
+    try {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved === 'dark' || ((saved === null || saved === 'system') && prefersDark);
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    } catch (e) {
+      // localStorage unavailable: fall back to light
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>
