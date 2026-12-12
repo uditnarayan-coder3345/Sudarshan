@@ -1,6 +1,6 @@
 import { DisasterEvent, WeatherData, WeatherAlert, EmergencyFacility, Location } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
-import { predictFlood, loadMLModels, type FloodPredictionInput } from './mlModels';
+import type { FloodPredictionInput } from './mlModels';
 
 const NOMINATIM_API_URL = 'https://nominatim.openstreetmap.org/search';
 
@@ -746,6 +746,7 @@ export const predictDisastersWithAI = async (location: Location): Promise<Disast
       is_coastal: isCoastal ? 1 : 0,
     };
 
+    const { predictFlood } = await import('./mlModels');
     const floodResult = await predictFlood(floodInput);
     let floodProb = 0;
 

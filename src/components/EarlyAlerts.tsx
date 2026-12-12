@@ -55,12 +55,7 @@ import {
 } from "@/utils/pushNotifications";
 import { addAlertToHistory } from "@/components/NotificationHistory";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  predictFlood,
-  loadMLModels,
-  getMLLoadError,
-  type FloodPredictionInput,
-} from "../utils/mlModels";
+import { getMLLoadError } from "../utils/mlModels";
 
 // ── Markdown renderer (for AI Brief) ──────────────────────────────────────────
 const renderMarkdown = (text: string): React.ReactNode[] => {

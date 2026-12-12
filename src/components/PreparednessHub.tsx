@@ -18,7 +18,13 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { EmergencyContact } from '@/types/emergency';
-import { readEmergencyContacts, writeEmergencyContacts } from '@/utils/contacts';
+import { readEmergencyContacts, writeEmergencyContacts, createContactId } from '@/utils/contacts';
+import {
+  deleteEmergencyContact,
+  EMERGENCY_CONTACTS_UPDATED_EVENT,
+  syncEmergencyContacts,
+  upsertEmergencyContact,
+} from '@/services/emergencyContactsService';
 
 type PlanId = 'flood' | 'cyclone' | 'heatwave' | 'wildfire';
 
@@ -179,6 +185,33 @@ const PreparednessHub: React.FC = () => {
   useEffect(() => writeEmergencyContacts(contacts), [contacts]);
   useEffect(() => writeJson(PROFILE_KEY, profile), [profile]);
 
+  useEffect(() => {
+    let cancelled = false;
+    void syncEmergencyContacts().then((result) => {
+      if (!cancelled) setContacts(result.contacts);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<EmergencyContact[]>).detail;
+      if (Array.isArray(detail)) setContacts(detail);
+    };
+    window.addEventListener(
+      EMERGENCY_CONTACTS_UPDATED_EVENT,
+      handleUpdated,
+    );
+    return () => {
+      window.removeEventListener(
+        EMERGENCY_CONTACTS_UPDATED_EVENT,
+        handleUpdated,
+      );
+    };
+  }, []);
+
   const plan = PLANS.find((p) => p.id === activePlan) ?? PLANS[0];
   const doneFor = useMemo(
     () => new Set(checked[plan.id] ?? []),
@@ -219,17 +252,34 @@ const PreparednessHub: React.FC = () => {
       toast.error('Add both a name and a phone number');
       return;
     }
-    setContacts((prev) => [
-      ...prev,
-      { id: `c-${Date.now()}`, name, phone, email: '' },
-    ]);
+    const contact: EmergencyContact = {
+      id: createContactId(),
+      name,
+      phone,
+      email: '',
+    };
+    setContacts((prev) => [...prev, contact]);
     setContactName('');
     setContactPhone('');
     toast.success(`${name} added to your emergency contacts`);
+    void upsertEmergencyContact(contact).then((result) => {
+      if (!result.synced) {
+        toast.warning('Contact saved on this device; cloud sync pending', {
+          description: result.reason,
+        });
+      }
+    });
   };
 
   const removeContact = (id: string) => {
     setContacts((prev) => prev.filter((c) => c.id !== id));
+    void deleteEmergencyContact(id).then((result) => {
+      if (!result.synced) {
+        toast.warning('Removal saved locally; cloud sync pending', {
+          description: result.reason,
+        });
+      }
+    });
   };
 
   const resetChecklists = () => {

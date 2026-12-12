@@ -11,10 +11,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { LOCATION_PRESETS, locationLabel } from '@/utils/location';
 import DynamicIsland from '@/components/DynamicIsland';
 import EmergencySOS from '@/components/EmergencySOS';
+import { useHazardMapLayer } from '@/hooks/useHazardMapLayer';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { createOfflineTileLayer } from '@/utils/offlineTileLayer';
-import { predictFlood } from '@/utils/mlModels';
 
 interface HeatmapOverviewProps {
   disasters: DisasterEvent[];
@@ -50,6 +50,9 @@ const HeatmapOverview: React.FC<HeatmapOverviewProps> = ({ disasters, userLocati
   const [heatmapRadius, setHeatmapRadius] = useState(35);
   const [locationOpen, setLocationOpen] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+
+  useHazardMapLayer(mapInstanceRef, mapReady);
 
   const applyLocation = (location: Location) => {
     onLocationChange?.(location);
@@ -114,6 +117,7 @@ const HeatmapOverview: React.FC<HeatmapOverviewProps> = ({ disasters, userLocati
 
     const map = L.map(mapRef.current, { zoomControl: false }).setView([22.5, 82.0], 5);
     mapInstanceRef.current = map;
+    setMapReady(true);
 
     const getTileUrl = () => {
       // Using Google Maps (gl=IN) to strictly enforce correct Indian political borders in both modes
@@ -142,6 +146,7 @@ const HeatmapOverview: React.FC<HeatmapOverviewProps> = ({ disasters, userLocati
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
       }
+      setMapReady(false);
     };
   }, []);
 
@@ -679,7 +684,9 @@ const HeatmapOverview: React.FC<HeatmapOverviewProps> = ({ disasters, userLocati
           }
         }
 
-        // Batch ML predictions — run in small groups to avoid blocking UI thread
+        // Batch ML predictions — run in small groups to avoid blocking UI thread.
+        // TF.js is loaded only after the weather data is ready.
+        const { predictFlood } = await import('@/utils/mlModels');
         const ML_BATCH = 20;
         for (let b = 0; b < pendingPredictions.length; b += ML_BATCH) {
           if (signal.aborted) break;

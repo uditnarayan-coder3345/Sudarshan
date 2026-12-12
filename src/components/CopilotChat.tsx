@@ -170,7 +170,6 @@ const LANGUAGES = [
   { code: 'en', label: 'English', voice: 'en-IN' },
   { code: 'hi', label: 'हिन्दी', voice: 'hi-IN' },
   { code: 'ta', label: 'தமிழ்', voice: 'ta-IN' },
-  { code: 'te', label: 'తెలుగు', voice: 'te-IN' },
   { code: 'mr', label: 'मराठी', voice: 'mr-IN' },
   { code: 'bn', label: 'বাংলা', voice: 'bn-IN' },
 ];
@@ -529,30 +528,54 @@ Rules:
       let aiText = '';
 
       if (currentImage) {
-        // Vision model path — send image to Llama Vision
-        const visionSystemPrompt = systemPrompt + '\n- You are analyzing a disaster-related image. Assess damage severity, identify hazards, and provide actionable safety advice.';
-        const visionMessages = [
-          { role: 'system', content: visionSystemPrompt },
-          { role: 'user', content: [
-            { type: 'text', text: activeInput || 'Analyze this disaster image. What damage do you see? What should I do?' },
-            { type: 'image_url', image_url: { url: currentImage.base64 } },
-          ]},
-        ];
+        // Server-side vision path (Hugging Face Qwen3-VL)
         try {
-          const groqKey = import.meta.env.VITE_GROQ_API_KEY;
-          if (!groqKey) throw new Error('No Groq API key');
-          const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          const response = await fetch('/api/vision/analyze', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${groqKey}`,
-            },
-            body: JSON.stringify({ model: 'meta-llama/llama-4-scout-17b-16e-instruct', messages: visionMessages }),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: currentImage.base64 }),
           });
-          if (!response.ok) throw new Error('Vision API failed');
-          aiText = (await response.json()).choices[0].message.content;
-        } catch {
-          aiText = 'I could not analyze the image right now. Please try again or describe the situation in text.';
+          const payload = await response.json().catch(() => null);
+          const report = payload?.report;
+
+          if (!response.ok || !report) {
+            throw new Error(
+              payload?.error?.message ||
+                'I could not analyze the image right now. Please try again.',
+            );
+          }
+
+          const details = Array.isArray(report.details)
+            ? report.details
+                .slice(0, 5)
+                .map(
+                  (item: { label: string; score: number }) =>
+                    `- ${item.label} (${Math.round(item.score * 100)}%)`,
+                )
+                .join('\n')
+            : '';
+          const actions = Array.isArray(report.recommendations)
+            ? report.recommendations
+                .map((item: string) => `- ${item}`)
+                .join('\n')
+            : '';
+
+          aiText = [
+            `**Image assessment: ${report.severity} ${report.disaster_type} damage (${Math.round(report.confidence * 100)}% confidence)**`,
+            '',
+            report.description || '',
+            details ? `\n**Observed damage**\n${details}` : '',
+            actions ? `\n**Recommended actions**\n${actions}` : '',
+            '',
+            'For emergencies, call 112.',
+          ]
+            .filter(Boolean)
+            .join('\n');
+        } catch (err) {
+          aiText =
+            err instanceof Error
+              ? err.message
+              : 'I could not analyze the image right now. Please try again or describe the situation in text.';
         }
       } else {
         // Standard text path

@@ -35,6 +35,11 @@
       ]
     }
   ],
+  "functions": {
+    "api/vision/analyze.ts": {
+      "maxDuration": 60
+    }
+  },
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install"

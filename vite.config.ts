@@ -26,7 +26,37 @@ export default defineConfig(({ mode }) => ({
       includeAssets: ['icon-192x192.png', 'icon-512x512.png'],
       // Override the strict 2MB default sizing limit to allow Vercel to cache heavy WASM pipelines offline
       workbox: {
-        maximumFileSizeToCacheInBytes: 35000000 // 35 MiB
+        cleanupOutdatedCaches: true,
+        maximumFileSizeToCacheInBytes: 35000000, // 35 MiB
+        globPatterns: [
+          '**/*.{js,css,html,ico,png,svg,webp,woff,woff2,json}',
+        ],
+        // The 21 MB ONNX runtime is intentionally not precached on install.
+        // It is cached the first time the Transformers-powered feature is used.
+        runtimeCaching: [
+          {
+            urlPattern: /\.wasm$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'sudarshan-wasm',
+              expiration: {
+                maxEntries: 4,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+          {
+            urlPattern: /\/ml-models\/.*\.(json|bin)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'sudarshan-ml-models',
+              expiration: {
+                maxEntries: 30,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+        ],
       },
       manifest: {
         name: 'Sudarshan · Disaster Command',

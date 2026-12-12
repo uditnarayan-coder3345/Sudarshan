@@ -4,7 +4,12 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import chatHandler from './api/_groq.js';
-import { publishSNSMessage, SNSPublishError } from './api/_sns.js';
+import snsHandler from './api/sns.ts';
+import subscribeAlertsHandler from './api/alerts/subscribe.ts';
+import imSafeHandler from './api/alerts/im-safe.ts';
+import sosHandler from './api/alerts/sos.ts';
+import adminBroadcastHandler from './api/admin/broadcast.ts';
+import visionAnalyzeHandler from './api/vision/analyze.ts';
 
 // Load environment variables from .env
 const __filename = fileURLToPath(import.meta.url);
@@ -13,25 +18,18 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
 
-app.post('/api/v1/sns/send', async (req, res) => {
-    const { phoneNumber, message } = req.body ?? {};
-    if (!phoneNumber || !message) {
-        return res.status(400).json({ error: 'phoneNumber and message are required.' });
-    }
+// Multi-recipient SNS relay (shared with the Vercel function).
+app.all('/api/sns', snsHandler);
+app.all('/api/v1/sns/send', snsHandler);
 
-    try {
-        const result = await publishSNSMessage(phoneNumber, message);
-        return res.status(200).json(result);
-    } catch (error) {
-        const status = error instanceof SNSPublishError ? error.status : 502;
-        console.error('AWS SNS publish failed:', error);
-        return res.status(status).json({
-            error: error instanceof Error ? error.message : 'Failed to publish SMS through AWS SNS.',
-        });
-    }
-});
+// SNS alert + admin broadcast routes (shared with the Vercel functions).
+app.all('/api/alerts/subscribe', subscribeAlertsHandler);
+app.all('/api/alerts/im-safe', imSafeHandler);
+app.all('/api/alerts/sos', sosHandler);
+app.all('/api/admin/broadcast', adminBroadcastHandler);
+app.all('/api/vision/analyze', visionAnalyzeHandler);
 
 // Proxy endpoint for Groq Chat API (shared with the Vercel function)
 app.post('/api/chat', chatHandler);

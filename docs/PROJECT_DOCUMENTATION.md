@@ -46,7 +46,7 @@ The project is currently under active development and is not a certified emergen
 | Browser ML | TensorFlow.js |
 | Python ML | TensorFlow/Keras, pandas, NumPy, scikit-learn |
 | AI chat | Groq Qwen 3.8 27B |
-| Vision analysis | Groq Llama 4 Scout |
+| Vision analysis | Hugging Face Qwen3-VL via the server-side `/api/vision/analyze` proxy |
 | Supplementary image ML | Hugging Face Transformers |
 | Backend proxy | Express 5 |
 | Serverless backend | Vercel Functions and Supabase Edge Functions |
@@ -132,7 +132,7 @@ Main dashboard modules include Overview, Early Alerts, Weather, Copilot, Image A
 
 - Supabase `v1-copilot-chat` is the primary chat path.
 - Express `server.js` or Vercel `api/chat.js` forwards chat requests to Groq.
-- Frontend vision analysis can use Groq directly and optionally Hugging Face ViT classification.
+- Image analysis runs through the server-side `/api/vision/analyze` route, which calls a Hugging Face vision-language model (Qwen3-VL) through Inference Providers. The browser only receives the structured report; the Hugging Face token stays server-side. See `docs/VISION_ANALYZER.md`.
 
 ## 8. Supabase Edge Functions
 
@@ -215,7 +215,9 @@ Copy `.env.example` to `.env`, then provide only values needed for the selected 
 | `VITE_SUPABASE_PROJECT_ID` | Browser/build tooling | Supabase project identifier |
 | `VITE_GROQ_API_KEY` | Browser/development | Groq key for direct or legacy client paths |
 | `GROQ_API_KEY` | Server | Groq key for Express/Vercel/Supabase server use |
-| `VITE_HF_TOKEN` | Browser | Optional Hugging Face image classification |
+| `HF_TOKEN` | Server | Hugging Face token with Inference Providers permission for `/api/vision/analyze` |
+| `HF_VISION_MODEL` | Server | Optional vision model override; default `Qwen/Qwen3-VL-8B-Instruct` |
+| `VITE_HF_TOKEN` | Browser/legacy | Deprecated for the analyzer; kept only as a server fallback |
 | `VITE_WAQI_TOKEN` | Browser | Optional WAQI token |
 | `VITE_GOOGLE_MAPS_API_KEY` | Browser | Google Maps directions embed |
 | `VITE_GOOGLE_APPS_SCRIPT_URL` | Browser | Optional legacy email delivery webhook |

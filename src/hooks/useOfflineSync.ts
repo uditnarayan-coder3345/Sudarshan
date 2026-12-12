@@ -11,16 +11,9 @@ import { DisasterEvent, EmergencyFacility, WeatherData } from '@/types';
 
 const GOOGLE_APPS_SCRIPT_URL = import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL;
 
-const normalizePhoneNumber = (phone: string): string => {
-  const digits = phone.replace(/[^\d]/g, '');
-  if (phone.trim().startsWith('+')) return `+${digits}`;
-  if (digits.length === 10) return `+91${digits}`;
-  if (digits.length > 10) return `+${digits}`;
-  return phone.trim();
-};
-
 export const useOfflineSync = () => {
-  // Sync pending emergency alerts when online via Google Apps Script (bypasses Supabase Edge Function)
+  // Replay queued emergency alerts: SMS through AWS SNS, email through the
+  // optional Google Apps Script relay.
   const syncPendingAlerts = useCallback(async () => {
     if (!navigator.onLine) return;
 
@@ -51,40 +44,53 @@ export const useOfflineSync = () => {
 
           let allSent = true;
 
+          // Relay every phone contact through the SNS-backed SOS route in one
+          // request. The route checks opt-outs and returns per-number delivery
+          // results so failed batches stay queued for retry.
+          const phoneContacts = contacts.filter(
+            (contact: { phone?: string }) => Boolean(contact.phone),
+          );
+
+          if (phoneContacts.length > 0) {
+            try {
+              const sosResponse = await fetch('/api/alerts/sos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  userName,
+                  location,
+                  status,
+                  timestamp,
+                  nearbyDisasters: nearbyDisastersInfo,
+                  contacts,
+                }),
+              });
+              const sosResult = await sosResponse.json().catch(() => null);
+
+              if (!sosResponse.ok) {
+                allSent = false;
+                console.error(
+                  'Failed to relay queued SOS SMS through AWS SNS:',
+                  sosResult?.error?.message || `HTTP ${sosResponse.status}`,
+                );
+              } else if (
+                typeof sosResult?.failed === 'number' &&
+                sosResult.failed > 0
+              ) {
+                allSent = false;
+              }
+            } catch (sosErr) {
+              allSent = false;
+              console.error(
+                'Failed to relay queued SOS SMS through AWS SNS:',
+                sosErr,
+              );
+            }
+          }
+
           for (const contact of contacts) {
             let attempted = false;
             let delivered = false;
-
-            if (contact.phone) {
-              attempted = true;
-              try {
-                const smsText = [
-                  'EMERGENCY ALERT',
-                  `From: ${userName}`,
-                  `Status: ${status}`,
-                  `Location: ${location.lat?.toFixed?.(6) ?? location.lat}, ${location.lng?.toFixed?.(6) ?? location.lng}${location.address ? ` - ${location.address}` : ''}`,
-                  `Map: ${googleMapsLink}`,
-                  nearbyDisastersInfo.length ? `Nearby hazards: ${nearbyDisastersInfo.join('; ')}` : '',
-                  `Time: ${new Date(timestamp).toLocaleString()}`,
-                ].filter(Boolean).join('\n');
-
-                const snsResponse = await fetch('/api/v1/sns/send', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    phoneNumber: normalizePhoneNumber(contact.phone),
-                    message: smsText,
-                  }),
-                });
-                if (!snsResponse.ok) {
-                  const snsError = await snsResponse.json().catch(() => null);
-                  throw new Error(snsError?.error || `AWS SNS returned ${snsResponse.status}`);
-                }
-                delivered = true;
-              } catch (snsErr) {
-                console.error(`Failed to send queued AWS SNS SMS to ${contact.phone}:`, snsErr);
-              }
-            }
 
             if (contact.email && GOOGLE_APPS_SCRIPT_URL) {
               attempted = true;

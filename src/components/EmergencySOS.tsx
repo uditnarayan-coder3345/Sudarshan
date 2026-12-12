@@ -13,14 +13,6 @@ import { readEmergencyContacts } from '@/utils/contacts';
 
 const GOOGLE_APPS_SCRIPT_URL = import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL;
 
-const normalizePhoneNumber = (phone: string): string => {
-  const digits = phone.replace(/[^\d]/g, '');
-  if (phone.trim().startsWith('+')) return `+${digits}`;
-  if (digits.length === 10) return `+91${digits}`;
-  if (digits.length > 10) return `+${digits}`;
-  return phone.trim();
-};
-
 interface EmergencySOSProps {
   userLocation: Location | null;
   nearbyDisasters?: DisasterEvent[];
@@ -130,42 +122,47 @@ const EmergencySOS: React.FC<EmergencySOSProps> = ({ userLocation, nearbyDisaste
 
       let sentCount = 0;
       let failCount = 0;
+      let smsFailed = 0;
+      let sandboxRestricted = false;
+
+      // Relay every phone contact through the SNS-backed SOS route in one call.
+      // The route checks opt-out status and reports per-number delivery.
+      const phoneContacts = contacts.filter((contact) => Boolean(contact.phone));
+
+      if (phoneContacts.length > 0) {
+        try {
+          const sosResponse = await fetch('/api/alerts/sos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(alertPayload),
+          });
+          const sosResult = await sosResponse.json().catch(() => null);
+
+          if (!sosResponse.ok) {
+            throw new Error(
+              sosResult?.error?.message ||
+                `SOS relay failed (${sosResponse.status})`,
+            );
+          }
+
+          sentCount += typeof sosResult?.sent === 'number' ? sosResult.sent : 0;
+          smsFailed =
+            typeof sosResult?.failed === 'number' ? sosResult.failed : 0;
+          sandboxRestricted = sosResult?.sandboxRestricted === true;
+          failCount += smsFailed;
+        } catch (sosErr) {
+          console.error('Failed to relay SOS SMS through AWS SNS:', sosErr);
+          failCount += phoneContacts.length;
+          toast.warning('SMS relay failed', {
+            description:
+              sosErr instanceof Error
+                ? sosErr.message
+                : 'Could not dispatch the SOS SMS. Please try again.',
+          });
+        }
+      }
 
       for (const contact of contacts) {
-        let contactSent = false;
-
-        if (contact.phone) {
-          try {
-            const smsText = [
-              'EMERGENCY ALERT',
-              `From: ${userName}`,
-              `Status: ${status}`,
-              `Location: ${userLocation.lat.toFixed(6)}, ${userLocation.lng.toFixed(6)}${address ? ` - ${address}` : ''}`,
-              `Map: ${googleMapsLink}`,
-              nearbyDisastersInfo.length ? `Nearby hazards: ${nearbyDisastersInfo.join('; ')}` : '',
-              `Time: ${new Date(timestamp).toLocaleString()}`,
-            ].filter(Boolean).join('\n');
-
-            const snsResponse = await fetch('/api/v1/sns/send', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                phoneNumber: normalizePhoneNumber(contact.phone),
-                message: smsText,
-              }),
-            });
-            if (!snsResponse.ok) {
-              const snsError = await snsResponse.json().catch(() => null);
-              throw new Error(snsError?.error || `AWS SNS returned ${snsResponse.status}`);
-            }
-            sentCount++;
-            contactSent = true;
-          } catch (snsErr) {
-            console.error(`Failed to send AWS SNS SMS to ${contact.phone}:`, snsErr);
-            failCount++;
-          }
-        }
-
         if (contact.email && GOOGLE_APPS_SCRIPT_URL) {
           try {
             const emailPayload = {
@@ -215,7 +212,6 @@ const EmergencySOS: React.FC<EmergencySOSProps> = ({ userLocation, nearbyDisaste
               redirect: 'follow',
             });
             sentCount++;
-            contactSent = true;
           } catch (emailErr) {
             console.error(`Failed to send email to ${contact.email}:`, emailErr);
             failCount++;
@@ -225,23 +221,40 @@ const EmergencySOS: React.FC<EmergencySOSProps> = ({ userLocation, nearbyDisaste
         }
       }
 
-      if (sentCount === 0) {
-        throw new Error('Failed to send to any contacts. Check your SMS gateway and email relay settings.');
+      if (sandboxRestricted) {
+        toast.warning('AWS SNS sandbox restriction', {
+          description:
+            'The recipient number is not verified in AWS SNS. Verify it in the SNS sandbox or request production access.',
+        });
       }
+
+      if (sentCount === 0) {
+        throw new Error(
+          sandboxRestricted
+            ? 'AWS SNS sandbox is blocking SMS to unverified numbers. Verify the recipient in AWS SNS or request production access.'
+            : 'Failed to send to any contacts. Check your SMS gateway and email relay settings.',
+        );
+      }
+
+      const deliveryNote =
+        smsFailed > 0
+          ? `${smsFailed} SMS could not be delivered; email delivery was attempted.`
+          : 'Your emergency contacts have been notified with your location.';
 
       toast.success(
         `Emergency alert sent to ${sentCount} contact${sentCount > 1 ? 's' : ''}!`,
         {
-          description: 'Your emergency contacts have been notified with your location.',
+          description: deliveryNote,
         }
       );
 
       setShowDialog(false);
       setStatus('');
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error sending emergency alert:', error);
       toast.error('Failed to send emergency alert', {
-        description: error.message || 'Please try again',
+        description:
+          error instanceof Error ? error.message : 'Please try again',
       });
     } finally {
       setSending(false);

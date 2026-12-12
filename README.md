@@ -1,449 +1,207 @@
+# Sudarshan — Disaster Command Centre
+
 <p align="center">
   <img src="https://img.shields.io/badge/status-active_development-orange?style=for-the-badge" alt="Status" />
-  <img src="https://img.shields.io/badge/React_18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/TensorFlow.js-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white" alt="TensorFlow" />
   <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/TensorFlow.js-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white" alt="TensorFlow.js" />
   <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind" />
   <img src="https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA" />
 </p>
 
-<h1 align="center">☸️ Sudarshan</h1>
-<h3 align="center">Chakra-Inspired Disaster Command Centre</h3>
+Sudarshan is an offline-capable, AI-assisted disaster management platform for India. It combines live environmental data, browser-based flood prediction, emergency resource discovery, multilingual voice assistance, preparedness tools, and SOS workflows in a single command-centre interface.
 
-<p align="center">
-  <em>A real-time, AI-driven command centre for predicting, detecting, and managing natural disasters — with <b>Saarthi</b>, its multilingual AI copilot.</em>
-</p>
+> **Safety notice:** Sudarshan is a decision-support application under active development. It must not replace official government alerts, emergency services, or professional advice. Always verify critical warnings through authorized disaster-management authorities.
 
----
+## Key Features
 
-> ## 🚧 Project Status: Active Development
->
-> This project is **under active development** and is **not production-ready**. APIs, schemas, model files, and UI are subject to change without notice. Expect rough edges, incomplete features, and breaking changes between commits. Do not rely on this for real-world emergency decisions.
+- **Live risk dashboard** — weather, flood, cyclone, air-quality, and disaster alerts
+- **Flood prediction** — TensorFlow.js inference with hybrid rainfall and elevation overrides
+- **Saarthi copilot** — Groq-powered text, voice, and multilingual assistance
+- **Damage assessment** — image analysis for disaster type and severity
+- **Emergency map** — nearby hospitals, police stations, fire services, and shelters
+- **Offline-first PWA** — cached tiles, weather data, facilities, alerts, and SOS actions
+- **Preparedness tools** — hazard checklists, go-bags, drills, contacts, and medical profiles
+- **Community resources** — volunteer registration and resource availability
+- **Alert and report history** — persistent notifications and downloadable PDF reports
+- **Notification channels** — browser push notifications and optional AWS SNS SMS
 
----
+## Technology Stack
 
-## 🌟 Overview
+| Area | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript, Vite |
+| UI | Tailwind CSS, shadcn/ui, Radix UI |
+| Mapping | Leaflet, Google Maps, OpenStreetMap |
+| Machine learning | TensorFlow.js, Keras, Hugging Face Transformers |
+| AI | Groq, Qwen, Llama 4 Scout |
+| Backend | Express for local development, Vercel serverless functions |
+| Data and auth | Supabase |
+| Offline storage | IndexedDB, Workbox |
+| Testing | Vitest, Testing Library |
 
-**Sudarshan** is a disaster intelligence platform built for India that aggregates real-time environmental data — floods, cyclones, weather, and air quality — and turns it into actionable intelligence through a multi-factorial risk engine. It runs neural-network inference entirely in the browser, renders highly localized GIS maps with authentic Indian political boundaries, ships a voice-and-text AI copilot (**Saarthi**), and stays useful when the network doesn't.
+## Architecture
 
-> **Why Sudarshan?** Named for the chakra of Lord Jagannath, it turns fragmented, reactive warning systems into one disciplined command centre that keeps working when the network doesn't.
-
-> 📚 For the complete project reference—architecture, repository structure, integrations, ML training, offline behavior, deployment, testing, and security—see [Project Documentation](docs/PROJECT_DOCUMENTATION.md).
-
----
-
-## ✨ Features
-
-The dashboard exposes twelve focused modules, reachable from the sidebar or command palette:
-
-<table>
-<tr>
-<td width="50%">
-
-### 🗺️ Live Heatmap & GIS
-- Real-time disaster visualization on Leaflet maps
-- Google Maps tiles with `gl=IN` for accurate Indian boundaries
-- Programmatic dark-mode via CSS filter matrix
-- Offline tile caching via IndexedDB
-
-</td>
-<td width="50%">
-
-### 🧠 Neural Prediction Engine
-- **Flood prediction** — TF.js dense NN (96.0% accuracy, 0.99 AUC-ROC)
-- Hybrid safety overrides from IMD rainfall thresholds and elevation
-- All inference runs client-side for privacy
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### ⚡ Early Warning System
-- Multi-source alert aggregation (GDACS, Open-Meteo, IMD RSS)
-- Four severity tiers (`advisory` → `watch` → `warning` → `emergency`); `watch` alerts are counted in the header but kept out of the alert card list
-- Trend badges: each refresh compares an alert type's severity with the previous refresh and marks it **Rising** or **Easing** (`src/utils/alertTrend.ts`)
-- Push notifications for critical alerts
-- PDF report export with one click
-
-</td>
-<td width="50%">
-
-### 🤖 Saarthi AI Copilot
-- Context-aware assistant powered by Groq `qwen/qwen3.8-27b`
-- **Text & voice modes** — Web Speech recognition + TTS with auto-listen back-and-forth
-- **Six languages** — English, हिन्दी, தமிழ், తెలుగు, मराठी, বাংলা
-- Live weather/AQI injection so answers use real data, never guesses
-- Inline directions to the nearest matching facility
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### 📷 AI Image Analyzer
-- Upload or camera-capture a photo of damage
-- Groq **Llama 4 Scout** vision returns severity (`none` → `catastrophic`), disaster type, observations, and recommendations
-- Supplementary Hugging Face ViT classification when `VITE_HF_TOKEN` is set
-
-</td>
-<td width="50%">
-
-### 🏥 Emergency Services Map
-- Dynamic 25 km radius facility scan (hospitals, police, fire, shelters)
-- Overpass QL queries with multi-mirror fallback and 30-min cache
-- One-tap navigation to the nearest facility
-- Real-time distance calculation
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### 🎯 Preparedness & Drills
-- **Preparedness Hub** — household checklists per hazard, go-bag tracker, emergency contacts, medical profile
-- **Drill Zone** — timed, scenario-based practice (flood, cyclone, heatwave, wildfire) with scoring and best-run ranking
-- Everything persists locally so plans survive offline
-
-</td>
-<td width="50%">
-
-### 🤝 Volunteer & Resource Hub
-- Register as a volunteer with skills and contact
-- Post and claim resources (vehicles, food, water, medical, other)
-- Availability states (`available` / `in-use` / `needed`)
-- Inputs sanitized and rate-limited client-side
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### 📱 Offline-First PWA
-- Installable Progressive Web App via `vite-plugin-pwa`
-- IndexedDB caching for maps, alerts, weather, and facilities
-- **Offline SOS** with device sensors and queue-and-sync
-- Seamless online/offline transitions
-
-</td>
-<td width="50%">
-
-### 🔔 Alert History & Command Palette
-- Persistent notification history of past alerts
-- `⌘K` / `Ctrl+K` command palette for fast navigation
-- Multilingual UI (English + हिन्दी)
-
-</td>
-</tr>
-</table>
-
----
-
-## 🏗️ Architecture
-
-The platform uses a modular **Client → Edge/Server → Database** architecture. The frontend aggregates data concurrently from multiple environmental feeds and runs ML inference client-side to minimize latency. LLM calls are proxied through an edge/server layer so the Groq key never has to reach the browser for the text path.
-
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│                        🖥️  PRESENTATION LAYER                          │
-│                                                                          │
-│  ┌────────────────┐  ┌──────────────────┐  ┌───────────────────────┐   │
-│  │ React Dashboard│  │ Leaflet GIS Maps │  │ Saarthi Copilot        │   │
-│  │ (Vite + TS)    │  │ (Google gl=IN)   │  │ (Text + Voice + Vision)│   │
-│  └───────┬────────┘  └────────┬─────────┘  └───────────┬───────────┘   │
-└──────────┼────────────────────┼────────────────────────┼────────────────┘
-           │                    │                        │
-┌──────────┼────────────────────┼────────────────────────┼────────────────┐
-│          ▼                    ▼                        ▼                │
-│  ┌──────────────────────────────────────┐  ┌───────────────────────┐   │
-│  │  Client-Side Parallel Fetcher        │  │ Supabase Edge Funcs   │   │
-│  │  (Bulk REST Aggregation)             │  │ (Deno + rate limit)   │   │
-│  └────────┬─────────────────────────────┘  └───────────┬───────────┘   │
-│           │        🌐 CONNECTIVITY / AI LAYER           │               │
-└───────────┼─────────────────────────────────────────────┼──────────────┘
-            │                                             │
-┌───────────┼─────────────────────────────────────────────┼──────────────┐
-│           ▼                                             ▼              │
-│  ┌──────────────────┐  ┌─────────────────┐  ┌──────────────────────┐  │
-│  │ Multi-Factor Risk│  │ Early Warning   │  │ Groq LLM             │  │
-│  │ Matrix Engine    │  │ Pattern Engine  │  │ (Edge / Express /    │  │
-│  │ (+ TF.js models) │  │ (IMD + GDACS)   │  │  Vercel proxy)       │  │
-│  └──────────────────┘  └─────────────────┘  └──────────────────────┘  │
-│                    ⚙️  CORE ENGINES                                    │
-└───────────┼─────────────────────────────────────────────┼──────────────┘
-            │                                             │
-┌───────────┼─────────────────────────────────────────────┼──────────────┐
-│           ▼                                             ▼              │
-│  ┌──────────────────────────┐         ┌────────────────────────────┐  │
-│  │  PostgreSQL (Supabase)   │         │  IndexedDB (Offline Cache) │  │
-│  │  Alert history / sync    │         │  Tiles + Alerts + Weather  │  │
-│  └──────────────────────────┘         └────────────────────────────┘  │
-│                        💾 DATA LAYER                                   │
-└───────────┼────────────────────────────────────────────────────────────┘
-            │
-┌───────────┼────────────────────────────────────────────────────────────┐
-│           ▼                                                            │
-│  ┌─────────┐ ┌──────────────┐ ┌──────────────┐                         │
-│  │ GDACS   │ │ Open-Meteo   │ │ IMD RSS      │                         │
-│  │ Alerts  │ │ Weather + AQI│ │ Cyclone warn │                         │
-│  └─────────┘ └──────────────┘ └──────────────┘                         │
-│  ┌───────────┐ ┌─────────┐ ┌──────────────┐                           │
-│  │ Overpass  │ │Nominatim│ │ BigDataCloud │                           │
-│  │ Facilities│ │ Geocode │ │ Reverse geo  │                           │
-│  └───────────┘ └─────────┘ └──────────────┘                           │
-│                     🌍 LIVE SENSOR FEEDS                               │
-└────────────────────────────────────────────────────────────────────────┘
+```text
+React SPA
+  ├── Live feeds: Open-Meteo, GDACS, IMD, WAQI, Overpass
+  ├── Browser ML: TensorFlow.js flood model
+  ├── Offline storage: IndexedDB and Workbox
+  └── API layer
+      ├── /api/chat        — Groq chat proxy
+      ├── /api/sns         — AWS SNS SMS delivery
+      └── Supabase Edge     — alerts, weather, and copilot integrations
 ```
 
-### Deployment topology
+The frontend is a Vite-built React single-page application. Environment-aware API routes serve Express handlers during local development and Vercel serverless functions in production.
 
-- **Frontend** — React SPA served from Vercel (`dist/`).
-- **Local dev backend** — `server.js` (Express, port `3001`) proxies Groq chat requests and is the `/api` Vite proxy target.
-- **Production backend** — `api/chat.js`, a Vercel Serverless Function providing the same `/api/chat` contract.
-- **Supabase Edge Functions** (Deno) — `v1-copilot-chat`, `v1-early-alerts`, `v1-generate-ai-brief`, `v1-nearby`, `v1-send-emergency-alert`, `v1-weather`.
+## Getting Started
 
-The copilot tries the `v1-copilot-chat` edge function first and transparently falls back to the `/api/chat` proxy (Express locally, Vercel in production).
+### Prerequisites
 
----
+- Node.js 18 or newer
+- npm
+- Supabase project, for optional cloud integrations
+- Groq API key, for Saarthi chat and vision features
+- AWS credentials, only for SMS delivery
 
-## 🧠 Neural Prediction Engine
+### Installation
 
-The system uses **client-side neural inference** to provide accurate, privacy-preserving disaster predictions directly in the browser. Models are trained in Python/Keras, exported to TensorFlow.js, and served from `public/ml-models/`.
-
-### Models
-
-| Model | Framework | Training Data | Metrics | Purpose |
-|-------|-----------|---------------|---------|---------|
-| **Flood Prediction NN** | TensorFlow.js | 2,500 Indian weather samples | 96.0% accuracy · 0.99 AUC-ROC | 10 features (24/48/72h rainfall, humidity, pressure, wind, monsoon & coastal flags) → flood probability |
-| **SOS / Image Analysis** | Groq + HF | Llama 4 Scout (vision), optional ViT | Zero-Shot | Damage severity, disaster type, recommendations |
-
-The flood network uses the `Dense(32→16→8)→Sigmoid` architecture with dropout. On top of raw inference, **hybrid safety overrides** apply IMD "heavy rain" (100/200 mm) thresholds and elevation modulation, so extreme conditions are never under-reported.
-
-### Inference Pipeline
-
-```
-Live Sensor Data → Feature Normalization → Neural Execution (WebGL/WASM) → Visual Deployment
-       │                    │                        │                            │
-  Open-Meteo,          Same scalers             model.predict()             Heatmaps &
-  weather feeds        from Python              via TF.js                alert markers
-                       training phase
+```bash
+git clone https://github.com/uditnarayan-coder3345/Admin-panel.git
+cd Admin-panel
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-Retrain end-to-end with `ml/`:
+Open `http://localhost:8080`. The development command starts:
+
+- Vite frontend on port `8080`
+- Express API server on port `3001`
+
+On Windows, if `cp` is unavailable, copy `.env.example` to `.env` manually.
+
+## Environment Variables
+
+Never commit `.env` or real credentials.
+
+| Variable | Required | Purpose |
+|---|---:|---|
+| `VITE_SUPABASE_URL` | For Supabase | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | For Supabase | Supabase public/publishable key |
+| `VITE_SUPABASE_PROJECT_ID` | Optional | Supabase project identifier |
+| `GROQ_API_KEY` | Recommended | Server-side Groq key for protected chat routes |
+| `VITE_GROQ_API_KEY` | Optional | Browser-side Groq key; exposes the key to users |
+| `VITE_HF_TOKEN` | Optional | Hugging Face image-classification token |
+| `VITE_GOOGLE_MAPS_API_KEY` | Optional | Google Maps directions embed |
+| `VITE_WINDY_API_KEY` | Optional | Windy embedded map |
+| `VITE_WAQI_TOKEN` | Optional | WAQI air-quality API token |
+| `VITE_GOOGLE_APPS_SCRIPT_URL` | Optional | Google Apps Script email delivery |
+| `AWS_REGION` | For SMS | AWS region, for example `ap-south-1` |
+| `AWS_ACCESS_KEY_ID` | For SMS | AWS IAM access key ID |
+| `AWS_SECRET_ACCESS_KEY` | For SMS | AWS IAM secret access key |
+| `AWS_SNS_SMS_TYPE` | Optional | SNS SMS type; defaults to `Transactional` |
+
+For production AI features, prefer `GROQ_API_KEY` over `VITE_GROQ_API_KEY`. Variables beginning with `VITE_` are included in browser JavaScript.
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Run frontend and local API server together |
+| `npm run dev:frontend` | Start the Vite frontend |
+| `npm run dev:backend` | Start the Express API server |
+| `npm run build` | Create a production build in `dist/` |
+| `npm run preview` | Preview the production build |
+| `npm run test` | Run the Vitest test suite |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run lint` | Run ESLint |
+
+## Deployment
+
+The repository includes [vercel.json](vercel.json), Vercel serverless API functions, and a Vite production build configuration.
+
+### Deploy with Vercel
+
+1. Sign in to [Vercel](https://vercel.com) with GitHub.
+2. Import `uditnarayan-coder3345/Admin-panel`.
+3. Keep these build settings:
+   - Framework preset: **Vite**
+   - Build command: `npm run build`
+   - Output directory: `dist`
+   - Install command: `npm install`
+4. Add the required environment variables in **Project Settings → Environment Variables**.
+5. Deploy the project.
+
+Deployments are automatically created for later pushes to the connected Git branch.
+
+### AWS SMS Configuration
+
+When SMS delivery is enabled:
+
+- Set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and optionally `AWS_SNS_SMS_TYPE`.
+- Grant the IAM principal permission to call `sns:Publish`.
+- If AWS SNS is in sandbox mode, verify or register destination phone numbers.
+- Send phone numbers in E.164 format, for example `+919876543210`.
+
+Prefer an attached IAM role or another secret-managed credential source over static credentials where possible.
+
+## Machine Learning
+
+The flood model is stored in TensorFlow.js format under `public/ml-models/`. The source training scripts are in `ml/`.
 
 ```bash
 cd ml
 pip install -r requirements.txt
 python generate_flood_dataset.py
 python train_flood_model.py
-python export_to_tfjs.py   # writes public/ml-models/*
+python export_to_tfjs.py
 ```
 
----
+The exported model and shard files can then be served as static PWA assets.
 
-## 💻 Tech Stack
+## Project Structure
 
-<table>
-<tr>
-<td valign="top" width="25%">
-
-### Machine Learning
-- **TensorFlow.js** — Browser neural networks
-- **Transformers.js** — Local NLP pipelines
-- **Hugging Face Inference** — ViT image classification
-- **Python / Keras** — Training & dataset generation
-
-</td>
-<td valign="top" width="25%">
-
-### Frontend
-- **React 18 + Vite** — PWA-ready SPA
-- **TypeScript** — Type-safe ML integration
-- **Tailwind CSS + shadcn/Radix UI** — Glassmorphism UI
-- **Leaflet** — Interactive GIS mapping
-- **Recharts** — Data visualization
-- **TanStack Query** — Data fetching
-
-</td>
-<td valign="top" width="25%">
-
-### Backend & AI
-- **Groq** — Qwen 3.8 27B (chat) + Llama 4 Scout (vision, if available on the key)
-- **Express** — Local dev proxy (`server.js`)
-- **Vercel Functions** — Production chat proxy (`api/chat.js`)
-- **Supabase Edge Functions** — Deno serverless endpoints
-
-</td>
-<td valign="top" width="25%">
-
-### Data & Infra
-- **Supabase** — PostgreSQL + auth
-- **IndexedDB** — Offline caching
-- **Open-Meteo** — Weather + air quality
-- **GDACS / IMD** — Alerts & cyclone warnings
-- **Overpass / Nominatim / BigDataCloud** — OSM facilities & geocoding
-
-</td>
-</tr>
-</table>
-
----
-
-## 🚀 Getting Started
-
-> Development is ongoing — treat the setup below as a moving target.
-
-### Prerequisites
-
-- **Node.js** ≥ 18
-- **npm** (or `yarn` / `bun`)
-- A [Supabase](https://supabase.com) project (for edge functions & alert history)
-- A [Groq](https://console.groq.com) API key (for Saarthi)
-
-### Installation
-
-```bash
-# Clone your copy of the repository
-git clone <your-repo-url>
-cd <project-directory>
-
-# Install dependencies
-npm install
-
-# Configure environment variables
-cp .env.example .env
-# then fill in your keys (see the table below)
-
-# Run backend (Express :3001) + frontend (Vite :8080) together
-npm run dev
+```text
+api/                 Vercel and shared server-side handlers
+docs/                Detailed project, vision, and SMS documentation
+ml/                  Dataset generation and model training
+public/              PWA manifest, icons, and exported ML assets
+src/
+  components/        Dashboard and feature components
+  hooks/             React hooks and theme state
+  integrations/      Supabase integration
+  pages/             Route-level pages
+  utils/             API, caching, location, security, and ML utilities
+server.js            Local Express development server
+vercel.json          Vercel build and routing configuration
+vite.config.ts       Vite, PWA, proxy, and test configuration
 ```
 
-Open **http://localhost:8080**. The `dev` script launches the Express proxy and Vite concurrently; Vite proxies `/api` to `http://localhost:3001` and `/hf-api` to the Hugging Face router.
+## Documentation
 
-### Available Scripts
+- [Project documentation](docs/PROJECT_DOCUMENTATION.md)
+- [Community Recovery, preparedness & panic mode](docs/COMMUNITY_RECOVERY.md)
+- [Vision analyzer integration](docs/VISION_ANALYZER.md)
+- [AWS SNS integration](docs/SNS_INTEGRATION.md)
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Run backend + frontend together (concurrently) |
-| `npm run dev:frontend` | Vite dev server only (`:8080`) |
-| `npm run dev:backend` | Express Groq proxy only (`:3001`) |
-| `npm run build` | Production build to `dist/` |
-| `npm run build:dev` | Development-mode build |
-| `npm run preview` | Preview the production build |
-| `npm run lint` | ESLint |
-| `npm run test` | Run Vitest suite once |
-| `npm run test:watch` | Vitest in watch mode |
+## Security
 
-### Environment Variables
+- Keep API keys and AWS credentials in server-side environment variables.
+- Never place a private credential in a `VITE_*` variable.
+- Review `vercel.json` before changing CSP or routing rules.
+- Restrict AWS IAM permissions to SNS actions required by the application.
+- Rotate credentials immediately if they are exposed.
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `VITE_SUPABASE_URL` | ✅ | Supabase project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | ✅ | Supabase anon/publishable key |
-| `VITE_SUPABASE_PROJECT_ID` | – | Supabase project ID |
-| `VITE_GROQ_API_KEY` | – | Optional client-side Groq key (vision/direct paths); text uses `GROQ_API_KEY` |
-| `VITE_HF_TOKEN` | – | Hugging Face token (supplementary ViT classification) |
-| `VITE_GOOGLE_MAPS_API_KEY` | – | Google Maps key for the directions embed |
-| `VITE_GOOGLE_APPS_SCRIPT_URL` | – | Optional legacy Apps Script email delivery for SOS |
-| `VITE_WAQI_TOKEN` | – | WAQI air-quality token |
-| `GROQ_API_KEY` | – | Server-side Groq key for the Express proxy / Supabase secret |
-| `AWS_REGION` | ✅ for SMS SOS | AWS region used by the SNS SMS sender in `api/_sns.js` |
-| `AWS_SNS_SMS_TYPE` | – | `Transactional` (default) or `Promotional` SNS SMS type |
-| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | ✅ for SMS SOS | Server-only AWS credentials, or use an attached IAM role |
+## Contributing
 
-> **Security note:** any `VITE_*` variable is bundled into the client. For production, prefer keeping the Groq key as a Supabase secret (`GROQ_API_KEY`) and a Vercel env var, and routing all LLM traffic through the server proxy rather than shipping `VITE_GROQ_API_KEY` to the browser.
+1. Create a branch from the active development branch.
+2. Make focused changes with tests where appropriate.
+3. Run `npm run lint`, `npm run test`, and `npm run build`.
+4. Open a pull request describing the change and validation performed.
 
----
+## License
 
-## 🗺️ Roadmap
-
-This section tracks where development stands. Items are in flux.
-
-- [x] Client-side flood neural network (TF.js)
-- [x] Multi-source early warning (GDACS, IMD, Open-Meteo)
-- [x] Saarthi copilot — text, voice, six languages
-- [x] Vision-based damage assessment
-- [x] Offline-first PWA with tile & data caching
-- [x] Preparedness Hub, Drill Zone, Volunteer Hub, Alert History
-- [ ] Persistent backend storage for volunteer/resource listings
-- [ ] Expand automated test coverage (unit + E2E)
-- [ ] Accessibility and localization hardening
-- [ ] Finalize project name, branding, and license
-- [ ] Production deployment hardening
-
----
-
-## 🔧 Key Implementation Details
-
-<details>
-<summary><b>🤖 Secure, Resilient AI Copilot</b></summary>
-
-Text chat calls the `v1-copilot-chat` Supabase Edge Function (rate-limited to 15 req/min/IP, with the `GROQ_API_KEY` stored as a Deno secret). If that is unreachable it falls back to the `/api/chat` proxy — Express in local dev, a Vercel Serverless Function in production — which forwards to Groq `qwen/qwen3.8-27b`. The frontend packages location, live weather/AQI, and the last 10 turns into the payload, and streams back action tokens (`[ACTION:SHOW_FACILITIES:hospital]`) that the UI turns into facility cards and buttons.
-</details>
-
-<details>
-<summary><b>🎙️ Voice Mode with Automatic Turn-Taking</b></summary>
-
-Voice mode uses the browser Web Speech API for recognition (with interim results, 1.5 s silence auto-send, and restart-on-end keepalive) and `speechSynthesis` for replies. Text is chunked to dodge Chrome's TTS cutoff bug, a `resume()` keepalive prevents silent pauses, and the mic re-arms after speaking for a natural conversation loop. Supports `en-IN`, `hi-IN`, `ta-IN`, `te-IN`, `mr-IN`, and `bn-IN`.
-</details>
-
-<details>
-<summary><b>📷 Damage Assessment via Llama 4 Scout Vision</b></summary>
-
-The Image Analyzer sends the image as a base64 data URL to Groq's `meta-llama/llama-4-scout-17b-16e-instruct` and asks for strict JSON (severity, disaster type, observations, recommendations). A Hugging Face ViT classifier runs in parallel as supplementary signal when a token is configured. Files are validated (type + 10 MB cap) before analysis.
-</details>
-
-<details>
-<summary><b>🗺️ Map Accuracy & Dark Mode Engineering</b></summary>
-
-The platform strips OSM fallback tiles and initializes Leaflet strictly with `mt1.google.com…gl=IN` for definitive legal Indian boundaries. Dark mode is achieved without a secondary tile server using a custom CSS matrix:
-
-```css
-.dark-map-tiles {
-  filter: invert(100%) hue-rotate(180deg) brightness(85%) contrast(120%) saturate(80%);
-}
-```
-</details>
-
-<details>
-<summary><b>⚡ High-Performance Data Ingestion</b></summary>
-
-Instead of dozens of individual calls, the client compiles all coordinates into bulk Open-Meteo URLs and uses batched `Promise.all` with gentle delays. GDACS tries direct access then CORS proxies; Overpass queries (hospitals, police, fire, schools, shelters) rotate across multiple mirrors, cache for 30 minutes in `localStorage`, and fall back to cache on failure.
-</details>
-
-<details>
-<summary><b>🏥 Overpass API Optimization</b></summary>
-
-```javascript
-// nwr query captures polygons (schools, temples) as well as nodes within a 25 km radius
-`[out:json][timeout:25];(nwr["amenity"="hospital"](around:25000,${lat},${lng});...);out center;`
-```
-
-`out center` returns one representative point per feature, cutting OSM payload size dramatically versus full geometry.
-</details>
-
-<details>
-<summary><b>📶 Resilient Offline Strategy</b></summary>
-
-Map tiles are intercepted, converted to Blobs, and cached in IndexedDB; if the network fails (e.g., during a cyclone) the map renders from local cache. Alerts, weather, and facilities are persisted for offline reads, and offline SOS actions are queued and replayed when connectivity returns. The Workbox cache limit is raised to 35 MiB so the WASM inference pipeline can be cached for offline use.
-</details>
-
----
-
-## 🔐 Security
-
-Strict Content-Security-Policy and HSTS headers are configured in `vercel.json`, user-supplied text is sanitized before rendering, and production secrets should be kept in Supabase/Vercel rather than committed to the repo. **Never commit a real `.env`.**
-
----
-
-## 📄 License
-
-No license has been chosen yet. This project is currently for development and evaluation only; a license will be added before any public release.
-
----
-
-<p align="center">
-  <sub>🚧 Under active development — built for disaster resilience</sub>
-</p>
+No license has been selected yet. All rights are reserved until a license is explicitly added. Add a license before public redistribution or commercial use.

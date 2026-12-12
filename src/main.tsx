@@ -3,6 +3,23 @@ import App from "./App.tsx";
 import "./index.css";
 import { registerSW } from 'virtual:pwa-register';
 
+createRoot(document.getElementById("root")!).render(<App />);
+
+// Defer IndexedDB/Supabase work until after the first paint.
+window.setTimeout(() => {
+  void import('./utils/offlineDisasterStore')
+    .then(({ startOutboxAutoFlush }) => startOutboxAutoFlush())
+    .catch((error) => {
+      console.error('Offline outbox startup failed:', error);
+    });
+
+  void import('./services/emergencyContactsService')
+    .then(({ syncEmergencyContacts }) => syncEmergencyContacts())
+    .catch((error) => {
+      console.error('Emergency contact sync failed:', error);
+    });
+}, 1500);
+
 // Register service worker
 registerSW({ 
   immediate: true,

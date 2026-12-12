@@ -25,6 +25,7 @@ import {
   ShieldCheck,
   ExternalLink,
   Wind,
+  HeartHandshake,
 } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import SudarshanChakra from '@/components/SudarshanChakra';
@@ -85,7 +86,8 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       safetyGuide: 'Safety Guide',
       preparedness: 'Preparedness Hub',
       drillZone: 'Drill Zone',
-      volunteerHub: 'Volunteer Hub',
+      resourceCoordination: 'Volunteer Hub',
+      recovery: 'Community Recovery',
       aiInsights: 'AI Copilot',
       imageAnalyzer: 'Image Analyzer',
       alertHistory: 'Alert History',
@@ -99,7 +101,8 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       safetyGuide: 'सुरक्षा मार्गदर्शिका',
       preparedness: 'तैयारी केंद्र',
       drillZone: 'ड्रिल ज़ोन',
-      volunteerHub: 'स्वयंसेवक हब',
+      resourceCoordination: 'स्वयंसेवक हब',
+      recovery: 'सामुदायिक पुनर्प्राप्ति',
       aiInsights: 'AI कोपायलट',
       imageAnalyzer: 'छवि विश्लेषक',
       alertHistory: 'अलर्ट इतिहास',
@@ -174,10 +177,17 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     },
     {
       id: 'resource-coordination',
-      label: labels[language].volunteerHub,
+      label: labels[language].resourceCoordination,
       icon: Users,
       gradient: 'from-emerald-700 to-teal-700',
       description: 'Volunteer coordination'
+    },
+    {
+      id: 'recovery',
+      label: labels[language].recovery,
+      icon: HeartHandshake,
+      gradient: 'from-gold to-amber-700',
+      description: 'Missing, hazards & relief'
     },
     {
       id: 'ai-insights',

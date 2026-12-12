@@ -554,3 +554,9 @@ All colors MUST be HSL.
     color: #333;
   }
 }
+
+/* Community Recovery hazard pins: remove Leaflet's default white divIcon box. */
+.sudarshan-hazard-icon {
+  background: transparent !important;
+  border: 0 !important;
+}

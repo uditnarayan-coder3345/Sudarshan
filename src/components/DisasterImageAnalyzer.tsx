@@ -1,7 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { Camera, Upload, X, AlertTriangle, CheckCircle, Loader2, ImageIcon, RotateCcw, Zap, Shield, ChevronDown, ChevronUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { HfInference } from '@huggingface/inference';
 
 interface AnalysisResult {
   label: string;
@@ -15,6 +14,72 @@ interface DamageReport {
   summary: string;
   recommendations: string[];
 }
+
+interface VisionReportPayload {
+  severity: DamageReport['overallSeverity'];
+  confidence: number;
+  disaster_type: string;
+  description: string;
+  details: AnalysisResult[];
+  recommendations: string[];
+}
+
+interface VisionAnalyzeResponse {
+  success: true;
+  model: string;
+  report: VisionReportPayload;
+}
+
+interface VisionErrorResponse {
+  error?: {
+    code?: string;
+    message?: string;
+  };
+}
+
+const MAX_IMAGE_DIMENSION = 1280;
+const JPEG_QUALITY = 0.85;
+
+async function prepareImageForAnalysis(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+
+  try {
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () =>
+        reject(
+          new Error(
+            'This image format could not be read. Try a JPG, PNG, or WebP photo.',
+          ),
+        );
+      element.src = objectUrl;
+    });
+
+    const sourceWidth = image.naturalWidth || image.width;
+    const sourceHeight = image.naturalHeight || image.height;
+    const scale = Math.min(
+      1,
+      MAX_IMAGE_DIMENSION / Math.max(sourceWidth, sourceHeight),
+    );
+    const width = Math.max(1, Math.round(sourceWidth * scale));
+    const height = Math.max(1, Math.round(sourceHeight * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      throw new Error('This browser could not prepare the image.');
+    }
+
+    context.drawImage(image, 0, 0, width, height);
+    return canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 
 
 const SEVERITY_CONFIG = {
@@ -65,128 +130,84 @@ const DisasterImageAnalyzer: React.FC = () => {
     setReport(null);
 
     try {
-      // Read image as base64 for Llama 4 Scout vision
-      const imageBytes = await imageFile.arrayBuffer();
-      const base64 = btoa(
-        new Uint8Array(imageBytes).reduce((data, byte) => data + String.fromCharCode(byte), '')
-      );
+      const imageData = await prepareImageForAnalysis(imageFile);
 
-      // Run HF ViT classification in parallel (supplementary data)
-      const hfToken = import.meta.env.VITE_HF_TOKEN;
-      const hf = hfToken ? new HfInference(hfToken) : null;
-      const vitPromise = hf
-        ? hf.imageClassification({ model: 'google/vit-base-patch16-224', data: imageFile }).catch(() => [])
-        : Promise.resolve([]);
-
-      // Primary: Llama 4 Scout Vision on Groq (can actually SEE the image)
-      const groqKey = import.meta.env.VITE_GROQ_API_KEY;
-      if (!groqKey) throw new Error('Groq API key not configured');
-
-      const visionResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      const response = await fetch('/api/vision/analyze', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${groqKey}`,
-        },
-        body: JSON.stringify({
-          model: 'meta-llama/llama-4-scout-17b-16e-instruct',
-          messages: [
-            {
-              role: 'user',
-              content: [
-                {
-                  type: 'image_url',
-                  image_url: { url: `data:${imageFile.type};base64,${base64}` },
-                },
-                {
-                  type: 'text',
-                  text: `You are a disaster damage assessment AI. Analyze this image carefully and respond with ONLY a valid JSON object (no markdown, no explanation):
-{
-  "severity": "none" or "minor" or "moderate" or "severe" or "catastrophic",
-  "confidence": 0.0 to 1.0,
-  "disaster_type": "flood" or "fire" or "cyclone" or "landslide" or "storm" or "none" or "other",
-  "description": "2-3 sentence detailed description of what you see and the damage level",
-  "details": [
-    {"label": "specific damage category", "score": 0.0 to 1.0}
-  ],
-  "recommendations": ["specific action 1", "specific action 2", "specific action 3"]
-}
-
-Assessment rules:
-- Collapsed/crumbled buildings = catastrophic structural damage (confidence 0.9+)
-- Flooded streets/water damage = severe flood damage
-- Burned/charred structures = severe fire damage  
-- If buildings are visibly destroyed, severity MUST be "severe" or "catastrophic"
-- confidence should reflect how clearly you can see damage (high for obvious destruction)
-- details should list 3-5 specific damage observations with scores
-- recommendations should be actionable safety advice`
-                },
-              ],
-            },
-          ],
-          max_tokens: 500,
-          temperature: 0.1,
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: imageData }),
       });
 
-      if (!visionResponse.ok) {
-        const errBody = await visionResponse.text().catch(() => '');
-        console.error('Vision API error:', visionResponse.status, errBody);
-        throw new Error(`Vision API error: ${visionResponse.status}`);
+      if (!response.ok) {
+        const errorBody = (await response.json().catch(() => null)) as
+          | VisionErrorResponse
+          | null;
+        const error = new Error(
+          errorBody?.error?.message || `Vision API error: ${response.status}`,
+        ) as Error & { code?: string };
+        error.code = errorBody?.error?.code;
+        throw error;
       }
 
-      const visionData = await visionResponse.json();
-      const content = visionData.choices?.[0]?.message?.content;
-      if (!content) throw new Error('No response from vision AI');
-
-      let parsed;
-      try {
-        const jsonStr = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-        parsed = JSON.parse(jsonStr);
-      } catch {
-        console.error('Failed to parse vision response:', content);
-        throw new Error('AI returned invalid format. Try again.');
+      const payload = (await response.json()) as VisionAnalyzeResponse;
+      if (!payload?.report) {
+        throw new Error(
+          'The vision model returned an empty assessment. Please retry.',
+        );
       }
 
-      // Get supplementary ViT results
-      const vitResults = await vitPromise;
-
-      processResults(parsed, vitResults as AnalysisResult[]);
-
-    } catch (err: any) {
+      processResults(payload.report);
+    } catch (err) {
       console.error('Analysis failed:', err);
-      toast({ title: 'Analysis failed', description: err.message || 'Could not analyze the image. Please try again.', variant: 'destructive' });
+      const code = (err as { code?: string }).code;
+      const description =
+        err instanceof Error
+          ? err.message
+          : 'Could not analyze the image. Please try again.';
+
+      toast({
+        title:
+          code === 'VISION_TOKEN_PERMISSION'
+            ? 'Vision provider setup needed'
+            : code === 'VISION_MODEL_NOT_FOUND'
+              ? 'Vision model unavailable'
+              : 'Analysis failed',
+        description,
+        variant: 'destructive',
+      });
     } finally {
       setAnalyzing(false);
     }
   };
 
-  const processResults = (data: any, vitResults: AnalysisResult[]) => {
-    const severity = (['none', 'minor', 'moderate', 'severe', 'catastrophic'].includes(data.severity))
-      ? data.severity as DamageReport['overallSeverity']
-      : 'none';
+  const processResults = (data: VisionReportPayload) => {
+    const severity = (
+      ['none', 'minor', 'moderate', 'severe', 'catastrophic'].includes(
+        data.severity,
+      )
+        ? data.severity
+        : 'none'
+    ) as DamageReport['overallSeverity'];
     const confidence = Math.min(Math.max(data.confidence || 0.5, 0), 1);
     const details = Array.isArray(data.details) ? data.details : [];
     const description = data.description || '';
     const disasterType = data.disaster_type || '';
 
-    // Combine vision AI categories + supplementary ViT labels
-    const vitLabels = vitResults.slice(0, 3).map(d => ({ label: `[ViT] ${d.label}`, score: d.score }));
-    const allCategories = [...details, ...vitLabels];
-
     const confidencePct = Math.round(confidence * 100);
-    const summary = severity === 'none'
-      ? `The image appears to show a normal scene with no visible disaster damage (${confidencePct}% confidence).`
-      : `AI vision detected **${severity} ${disasterType} damage** — ${description} (${confidencePct}% confidence).`;
+    const summary =
+      severity === 'none'
+        ? `The image appears to show a normal scene with no visible disaster damage (${confidencePct}% confidence).`
+        : `AI vision detected **${severity} ${disasterType} damage** — ${description} (${confidencePct}% confidence).`;
 
-    const recommendations = Array.isArray(data.recommendations) && data.recommendations.length > 0
-      ? data.recommendations
-      : getRecommendations(severity, disasterType);
+    const recommendations =
+      Array.isArray(data.recommendations) && data.recommendations.length > 0
+        ? data.recommendations
+        : getRecommendations(severity, disasterType);
 
     setReport({
       overallSeverity: severity,
       confidence,
-      categories: allCategories.slice(0, 6),
+      categories: details.slice(0, 6),
       summary,
       recommendations,
     });
@@ -244,15 +265,15 @@ Assessment rules:
           </div>
           <div>
             <h2 className="text-lg font-bold tracking-tight text-[#1f2a4d] dark:text-[#e3bf6a]">Disaster Image Analyzer</h2>
-            <p className="text-xs text-[#4a5570] dark:text-[#b8bfd2]">AI-powered damage assessment via Llama Vision + HF</p>
+            <p className="text-xs text-[#4a5570] dark:text-[#b8bfd2]">AI-powered damage assessment via Qwen3-VL</p>
           </div>
         </div>
         <div className="flex items-center gap-2 mt-2">
           <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#1f2a4d]/8 dark:bg-[#e3bf6a]/10 text-[#1f2a4d] dark:text-[#e3bf6a] text-[10px] font-semibold rounded-full border border-[#1f2a4d]/15 dark:border-[#e3bf6a]/20">
-            🦙 Llama 4 Scout Vision
+            👁️ Qwen3-VL Vision
           </span>
           <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#a87b1f]/8 dark:bg-[#e0c98c]/10 text-[#a87b1f] dark:text-[#e0c98c] text-[10px] font-semibold rounded-full border border-[#a87b1f]/15 dark:border-[#e0c98c]/20">
-            🤗 HF ViT Classification
+            ☁️ Server-side Hugging Face
           </span>
         </div>
       </div>
@@ -331,7 +352,7 @@ Assessment rules:
               <div className="absolute inset-0 bg-black/30 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
                 <Loader2 className="w-8 h-8 text-white animate-spin" />
                 <p className="text-white text-sm font-semibold">Analyzing image...</p>
-                <p className="text-white/60 text-xs">Classifying damage severity</p>
+                <p className="text-white/60 text-xs">Running the vision model</p>
               </div>
             )}
           </div>
@@ -442,7 +463,7 @@ Assessment rules:
         <div className="flex items-start gap-2">
           <Shield className="w-4 h-4 text-[#a87b1f] dark:text-[#e0c98c] mt-0.5 shrink-0" />
           <p className="text-[10px] text-[#a87b1f] dark:text-[#e0c98c] leading-relaxed">
-            <strong>Powered by Llama 4 Scout Vision</strong> + Hugging Face ViT. AI vision model analyzes your image directly to assess disaster damage. Images are processed via API and not stored. For emergencies, call <strong>112</strong>.
+            <strong>Powered by Qwen3-VL via Hugging Face Inference Providers.</strong> Images are sent to the vision provider for analysis and are not stored by SUDARSHAN. For emergencies, call <strong>112</strong>.
           </p>
         </div>
       </div>

@@ -1,20 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import DashboardSidebar from '@/components/DashboardSidebar';
-import WeatherWidget from '@/components/WeatherWidget';
 import AnimatedBackground from '@/components/AnimatedBackground';
-import DisasterList from '@/components/DisasterList';
-import CopilotChat from '@/components/CopilotChat';
-import DisasterGuidelines from '@/components/DisasterGuidelines';
-import EarlyAlerts from '@/components/EarlyAlerts';
-import NotificationHistory from '@/components/NotificationHistory';
-import HeatmapOverview from '@/components/HeatmapOverview';
-import VolunteerHub from '@/components/VolunteerHub';
-import EmergencyServicesMap from '@/components/EmergencyServicesMap';
 import OfflineIndicator from '@/components/OfflineIndicator';
-import DisasterImageAnalyzer from '@/components/DisasterImageAnalyzer';
-import PreparednessHub from '@/components/PreparednessHub';
-import DrillZone from '@/components/DrillZone';
 import CommandPalette from '@/components/CommandPalette';
 import SudarshanChakra from '@/components/SudarshanChakra';
 import MobileBottomNav from '@/components/MobileBottomNav';
@@ -49,8 +37,33 @@ import {
   calculateDistance,
   fetchEmergencyFacilities
 } from '@/utils/api';
-import { loadMLModels } from '@/utils/mlModels';
-import WindyMap from '@/components/WindyMap';
+
+const WeatherWidget = lazy(() => import('@/components/WeatherWidget'));
+const DisasterList = lazy(() => import('@/components/DisasterList'));
+const CopilotChat = lazy(() => import('@/components/CopilotChat'));
+const DisasterGuidelines = lazy(() => import('@/components/DisasterGuidelines'));
+const EarlyAlerts = lazy(() => import('@/components/EarlyAlerts'));
+const NotificationHistory = lazy(() => import('@/components/NotificationHistory'));
+const HeatmapOverview = lazy(() => import('@/components/HeatmapOverview'));
+const VolunteerHub = lazy(() => import('@/components/VolunteerHub'));
+const EmergencyServicesMap = lazy(() => import('@/components/EmergencyServicesMap'));
+const DisasterImageAnalyzer = lazy(() => import('@/components/DisasterImageAnalyzer'));
+const PreparednessHub = lazy(() => import('@/components/PreparednessHub'));
+const DrillZone = lazy(() => import('@/components/DrillZone'));
+const CommunityRecoveryHub = lazy(() => import('@/components/recovery/CommunityRecoveryHub'));
+const GoBagMedicineManager = lazy(() => import('@/components/preparedness/GoBagMedicineManager'));
+const LivelihoodChecklists = lazy(() => import('@/components/preparedness/LivelihoodChecklists'));
+const WindyMap = lazy(() => import('@/components/WindyMap'));
+
+const TabFallback = () => (
+  <div className="flex h-full min-h-[240px] items-center justify-center">
+    <div
+      className="h-8 w-8 animate-spin rounded-full border-2 border-gold/25 border-t-gold"
+      role="status"
+      aria-label="Loading section"
+    />
+  </div>
+);
 
 
 const Dashboard: React.FC = () => {
@@ -78,10 +91,17 @@ const Dashboard: React.FC = () => {
 
   const { cacheDataForOffline } = useOfflineSync();
 
-  // Load initial data
+  // Load initial data. TF.js is fetched after the dashboard shell is usable.
   useEffect(() => {
     loadDisasterData();
-    loadMLModels();
+    const timer = window.setTimeout(() => {
+      void import('@/utils/mlModels')
+        .then(({ loadMLModels }) => loadMLModels())
+        .catch((error) => {
+          console.warn('ML model prefetch failed:', error);
+        });
+    }, 2000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Listen for tab change events from Dynamic Island
@@ -343,7 +363,18 @@ const Dashboard: React.FC = () => {
       case 'preparedness':
         return (
           <div className="h-full overflow-y-auto p-3 pt-4 pb-20 md:pb-3 sm:p-6 md:pt-6">
-            <PreparednessHub />
+            <div className="mx-auto max-w-5xl space-y-4">
+              <PreparednessHub />
+              <GoBagMedicineManager />
+              <LivelihoodChecklists />
+            </div>
+          </div>
+        );
+
+      case 'recovery':
+        return (
+          <div className="h-full overflow-y-auto">
+            <CommunityRecoveryHub />
           </div>
         );
 
@@ -403,7 +434,9 @@ const Dashboard: React.FC = () => {
             </div>
           )}
           <div className="h-full w-full">
-            {renderTabContent()}
+            <Suspense fallback={<TabFallback />}>
+              {renderTabContent()}
+            </Suspense>
           </div>
         </main>
 
@@ -422,6 +455,7 @@ const Dashboard: React.FC = () => {
         />
 
       </div>
+
     </div>
   );
 };

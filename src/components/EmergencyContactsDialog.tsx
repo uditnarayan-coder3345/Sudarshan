@@ -4,9 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { UserPlus, Trash2, Users } from 'lucide-react';
+import { Cloud, CloudOff, Loader2, UserPlus, Trash2, Users } from 'lucide-react';
 import { EmergencyContact } from '@/types/emergency';
 import { createContactId, readEmergencyContacts, writeEmergencyContacts } from '@/utils/contacts';
+import {
+  deleteEmergencyContact,
+  EMERGENCY_CONTACTS_UPDATED_EVENT,
+  syncEmergencyContacts,
+  upsertEmergencyContact,
+} from '@/services/emergencyContactsService';
 import { toast } from 'sonner';
 
 interface EmergencyContactsDialogProps {
@@ -19,6 +25,9 @@ const EmergencyContactsDialog: React.FC<EmergencyContactsDialogProps> = ({
   onOpenChange,
 }) => {
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
+  const [syncing, setSyncing] = useState(false);
+  const [synced, setSynced] = useState(false);
+  const [syncNote, setSyncNote] = useState<string | null>(null);
   const [newContact, setNewContact] = useState({
     name: '',
     email: '',
@@ -27,10 +36,52 @@ const EmergencyContactsDialog: React.FC<EmergencyContactsDialogProps> = ({
   });
 
   useEffect(() => {
-    if (open) {
-      setContacts(readEmergencyContacts());
-    }
+    if (!open) return;
+    let cancelled = false;
+
+    setContacts(readEmergencyContacts());
+    setSyncing(true);
+    setSyncNote(null);
+
+    void syncEmergencyContacts()
+      .then((result) => {
+        if (cancelled) return;
+        setContacts(result.contacts);
+        setSynced(result.synced);
+        setSyncNote(result.reason ?? null);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setSynced(false);
+        setSyncNote(
+          error instanceof Error ? error.message : 'Contact sync failed.',
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setSyncing(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
+
+  useEffect(() => {
+    const handleUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<EmergencyContact[]>).detail;
+      if (Array.isArray(detail)) setContacts(detail);
+    };
+    window.addEventListener(
+      EMERGENCY_CONTACTS_UPDATED_EVENT,
+      handleUpdated,
+    );
+    return () => {
+      window.removeEventListener(
+        EMERGENCY_CONTACTS_UPDATED_EVENT,
+        handleUpdated,
+      );
+    };
+  }, []);
 
   const saveContacts = (updatedContacts: EmergencyContact[]) => {
     writeEmergencyContacts(updatedContacts);
@@ -56,25 +107,61 @@ const EmergencyContactsDialog: React.FC<EmergencyContactsDialogProps> = ({
     saveContacts(updated);
     setNewContact({ name: '', email: '', phone: '', relationship: '' });
     toast.success(`${contact.name} added to emergency contacts`);
+    void upsertEmergencyContact(contact).then((result) => {
+      setSynced(result.synced);
+      setSyncNote(result.reason ?? null);
+      if (!result.synced) {
+        toast.warning('Saved on this device — cloud sync pending', {
+          description: result.reason,
+        });
+      }
+    });
   };
 
   const removeContact = (id: string) => {
     const updated = contacts.filter(c => c.id !== id);
     saveContacts(updated);
     toast.success('Contact removed');
+    void deleteEmergencyContact(id).then((result) => {
+      setSynced(result.synced);
+      setSyncNote(result.reason ?? null);
+      if (!result.synced) {
+        toast.warning('Removal saved locally — cloud sync pending', {
+          description: result.reason,
+        });
+      }
+    });
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
-      <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[85vh] overflow-y-auto mx-auto z-[3000]" onPointerDownOutside={(e) => e.preventDefault()}>
+      <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[85vh] overflow-y-auto mx-auto z-[9600]" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
             Emergency Contacts
           </DialogTitle>
           <DialogDescription>
-            Add trusted contacts who will receive your location and status in case of emergency
+            Add trusted contacts who receive your location and status. Contacts
+            sync privately to your anonymous Supabase session and stay available
+            offline.
           </DialogDescription>
+          <div className="mt-1 flex items-start gap-1.5 text-[11px] text-muted-foreground">
+            {syncing ? (
+              <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
+            ) : synced ? (
+              <Cloud className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <CloudOff className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+            )}
+            <span>
+              {syncing
+                ? 'Syncing contacts…'
+                : synced
+                  ? 'Synced with Supabase'
+                  : syncNote ?? 'Saved on this device'}
+            </span>
+          </div>
         </DialogHeader>
 
         <div className="space-y-3 md:space-y-6">

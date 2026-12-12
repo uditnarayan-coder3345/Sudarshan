@@ -1,4 +1,4 @@
-import { predictFlood, loadMLModels, type FloodPredictionInput, type MLPrediction } from './mlModels';
+import type { FloodPredictionInput, MLPrediction } from './mlModels';
 
 export interface EarlyAlert {
   id: string;
@@ -227,6 +227,7 @@ export async function fetchEarlyAlertsLocal(
       is_coastal: isCoastal,
     };
 
+    const { predictFlood } = await import('./mlModels');
     const mlResult = await predictFlood(floodInput, typeof elevation === 'number' ? elevation : undefined);
     if (mlResult) {
       floodML = mlResult;
